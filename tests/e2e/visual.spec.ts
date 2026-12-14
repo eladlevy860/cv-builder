@@ -24,3 +24,16 @@ for (const template of TEMPLATES) {
     });
   }
 }
+
+// Cover letters in a few representative templates (linked to the sample CV).
+for (const template of ["classic", "modern-sidebar", "bold"]) {
+  for (const lang of ["he", "en"] as const) {
+    test(`letter · ${template} · ${lang}`, async ({ page }) => {
+      await page.goto(`/render?sample=${lang}&template=${template}&letter=1`);
+      await page.waitForFunction(() => window.__RENDER_DONE__ === true);
+      const first = page.locator(".cv-pages > .cv-page").first();
+      await expect(first).toHaveClass(/cv-letter/);
+      await expect(first).toHaveScreenshot(`letter-${template}-${lang}.png`, { maxDiffPixelRatio: 0.01 });
+    });
+  }
+}

@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { produce, type Draft } from "immer";
-import type { CvDocument } from "@/core/model/schema";
+import type { AnyDocument, CoverLetterDocument, CvDocument } from "@/core/model/schema";
 import type { LayoutStats } from "@/templates/paginator";
 
 export type SaveStatus = "saved" | "dirty" | "saving" | "error";
@@ -11,10 +11,10 @@ const HISTORY_LIMIT = 200;
 /** Edits to the same field within this window merge into one undo step. */
 const COALESCE_MS = 1200;
 
-export type EditorState = {
-  doc: CvDocument | null;
-  past: CvDocument[];
-  future: CvDocument[];
+export type EditorState<D extends AnyDocument = CvDocument> = {
+  doc: D | null;
+  past: D[];
+  future: D[];
   /** Bumps on every content change (used by autosave). */
   revision: number;
   savedRevision: number;
@@ -28,15 +28,15 @@ export type EditorState = {
   /** Page count and last-page fill of the live preview (not part of the document or history). */
   layout: LayoutStats | null;
 
-  load(doc: CvDocument): void;
+  load(doc: D): void;
   /**
    * Applies an immer recipe. `coalesce` is a key (e.g. a field path):
    * consecutive edits with the same key inside a short window become one
    * undo step, so typing a word is undone at once.
    */
-  update(recipe: (draft: Draft<CvDocument>) => void, opts?: { coalesce?: string }): void;
+  update(recipe: (draft: Draft<D>) => void, opts?: { coalesce?: string }): void;
   /** Replaces the whole document (restoring a version) as one undo step. */
-  replace(doc: CvDocument): void;
+  replace(doc: D): void;
   undo(): void;
   redo(): void;
   setSaveStatus(status: SaveStatus, savedRevision?: number): void;
@@ -44,10 +44,14 @@ export type EditorState = {
   setLayout(layout: LayoutStats): void;
 };
 
-let lastKey: string | undefined;
-let lastTime = 0;
-
-export const useEditorStore = create<EditorState>()((set, get) => ({
+/**
+ * A document editing store with undo history. One instance edits CVs and
+ * another edits cover letters; autosave and version history work with either.
+ */
+export function createDocumentStore<D extends AnyDocument>() {
+  let lastKey: string | undefined;
+  let lastTime = 0;
+  return create<EditorState<D>>()((set, get) => ({
   doc: null,
   past: [],
   future: [],
@@ -79,7 +83,7 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
   update(recipe, opts) {
     const { doc, past, revision } = get();
     if (!doc) return;
-    const next = produce(doc, recipe);
+    const next = produce(doc, recipe as (d: Draft<D>) => void) as D;
     if (next === doc) return;
     const now = Date.now();
     const merge = !!opts?.coalesce && opts.coalesce === lastKey && now - lastTime < COALESCE_MS && past.length > 0;
@@ -134,7 +138,7 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
   },
 
   setSaveStatus(status, savedRevision) {
-    const patch: Partial<EditorState> = { saveStatus: status };
+    const patch: Partial<EditorState<D>> = { saveStatus: status };
     if (savedRevision !== undefined) {
       patch.savedRevision = savedRevision;
       patch.lastSavedAt = Date.now();
@@ -158,6 +162,13 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
     }));
   },
 }));
+
+}
+
+export type DocumentStore<D extends AnyDocument = AnyDocument> = ReturnType<typeof createDocumentStore<D>>;
+
+export const useEditorStore = createDocumentStore<CvDocument>();
+export const useLetterStore = createDocumentStore<CoverLetterDocument>();
 
 /** Shorthand for components. */
 export const editorActions = {

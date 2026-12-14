@@ -42,7 +42,6 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     return json(400, "invalid-document", (e as Error).message);
   }
-  if (doc.type !== "cv") return json(400, "unsupported", "Only CVs can be exported to PDF for now.");
 
   // The render page is loaded from this same server. Behind a proxy the
   // public origin may not be reachable from inside the server; set

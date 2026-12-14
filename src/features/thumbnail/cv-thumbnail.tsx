@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CvDocument } from "@/core/model/schema";
+import type { CoverLetterDocument, CvDocument } from "@/core/model/schema";
 import { PagedDocument } from "@/templates/paginator";
 import { PAGE_SIZES } from "@/templates/theme-vars";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ function useSeen<T extends Element>(): [React.RefObject<T | null>, boolean] {
  * the same renderer as the preview and the PDF, so the thumbnail is exactly
  * what the user gets. Rendering starts when the thumbnail scrolls into view.
  */
-export function CvThumbnail({ doc, className, label }: { doc: CvDocument; className?: string; label?: string }) {
+export function CvThumbnail({ doc, className, label }: { doc: CvDocument | CoverLetterDocument; className?: string; label?: string }) {
   const [ref, seen] = useSeen<HTMLDivElement>();
   const [width, setWidth] = useState(0);
   const size = PAGE_SIZES[doc.theme.pageSize];

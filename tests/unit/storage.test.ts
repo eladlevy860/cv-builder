@@ -111,3 +111,39 @@ describe("backup / import", () => {
     expect(() => parseImport('{"hello":1}')).toThrow(ImportError);
   });
 });
+
+describe("job tracker moves", async () => {
+  const { createApplication, groupByStage, moveApplication } = await import("@/core/tracker");
+  const make = () => {
+    const apps: ReturnType<typeof createApplication>[] = [];
+    for (const [company, stage] of [["A", "saved"], ["B", "saved"], ["C", "saved"], ["D", "applied"]] as const) apps.push(createApplication({ company, stage }, apps));
+    return apps;
+  };
+  const apply = (apps: ReturnType<typeof make>, changed: ReturnType<typeof make>) => apps.map((a) => changed.find((c) => c.id === a.id) ?? a);
+  const names = (apps: ReturnType<typeof make>) => Object.fromEntries(Object.entries(groupByStage(apps)).map(([k, v]) => [k, v.map((a) => a.company).join("")]));
+
+  it("appends new applications to the end of their column", () => {
+    expect(make().map((a) => a.order)).toEqual([0, 1, 2, 0]);
+  });
+
+  it("moves across columns and renumbers both", () => {
+    const apps = make();
+    const b = apps[1];
+    const next = apply(apps, moveApplication(apps, b.id, "applied", 0));
+    expect(names(next)).toMatchObject({ saved: "AC", applied: "BD" });
+    expect(groupByStage(next).saved.map((a) => a.order)).toEqual([0, 1]);
+  });
+
+  it("reorders within a column and only returns what changed", () => {
+    const apps = make();
+    const changed = moveApplication(apps, apps[0].id, "saved", 2);
+    expect(names(apply(apps, changed))).toMatchObject({ saved: "BCA" });
+    expect(changed.map((a) => a.company).sort()).toEqual(["A", "B", "C"]);
+    expect(moveApplication(apps, apps[3].id, "applied", 0)).toEqual([]);
+  });
+
+  it("clamps the target index", () => {
+    const apps = make();
+    expect(names(apply(apps, moveApplication(apps, apps[0].id, "offer", 99)))).toMatchObject({ offer: "A" });
+  });
+});

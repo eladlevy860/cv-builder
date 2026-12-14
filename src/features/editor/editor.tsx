@@ -14,7 +14,8 @@ import { ReviewPanel, useCompleteness } from "./review/review-panel";
 import { TemplateDrawer } from "./design/template-drawer";
 import { FormPanel } from "./form/form-panel";
 import { PreviewPanel } from "./preview/preview-panel";
-import { editorActions, useEditorStore } from "./store";
+import { editorActions, useEditorStore, useLetterStore } from "./store";
+import { LetterEditor } from "@/features/letter/letter-editor";
 import { EditorTopbar } from "./topbar";
 import { useExport } from "@/features/export/use-export";
 import { saveSnapshot, useAutosave } from "./use-autosave";
@@ -33,7 +34,10 @@ export function EditorLoader({ id }: { id: string }) {
       .then((doc) => {
         if (!alive) return;
         if (!doc) return setState("missing");
-        if (doc.type !== "cv") return setState("letter");
+        if (doc.type === "coverLetter") {
+          useLetterStore.getState().load(doc);
+          return setState("letter");
+        }
         useEditorStore.getState().load(doc);
         setState("ready");
       });
@@ -43,11 +47,12 @@ export function EditorLoader({ id }: { id: string }) {
   }, [id]);
 
   if (state === "loading") return <p className="p-8 text-muted-foreground">{tc("loading")}</p>;
+  if (state === "letter") return <LetterEditor />;
   if (state !== "ready") {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-start gap-3 px-6 py-16">
-        <h1 className="text-xl font-semibold">{state === "missing" ? t("notFound") : t("letterSoonTitle")}</h1>
-        <p className="text-muted-foreground">{state === "missing" ? t("notFoundBody") : t("letterSoonBody")}</p>
+        <h1 className="text-xl font-semibold">{t("notFound")}</h1>
+        <p className="text-muted-foreground">{t("notFoundBody")}</p>
         <Button asChild variant="outline">
           <Link href="/dashboard">
             <ArrowLeftIcon className="rtl:-scale-x-100" />

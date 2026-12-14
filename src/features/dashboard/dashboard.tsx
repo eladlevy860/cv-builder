@@ -7,13 +7,15 @@ import { toast } from "sonner";
 import { ArchiveIcon, FilePlus2Icon, KanbanSquareIcon, MailIcon, PlusIcon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { Language } from "@/core/model/schema";
+import type { CvDocument, Language } from "@/core/model/schema";
+import { JobTracker } from "@/features/tracker/job-tracker";
 import { useDocuments } from "@/lib/use-documents";
 import { cn } from "@/lib/utils";
 import { docActions } from "./actions";
 import { CreateCvDialog } from "./create-cv-dialog";
 import { DocumentCard } from "./document-card";
 import { ImportDialog } from "./import-dialog";
+import { NewLetterDialog } from "./new-letter-dialog";
 
 type LangFilter = "all" | Language;
 
@@ -24,6 +26,11 @@ export function Dashboard() {
   const state = useDocuments();
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [letterOpen, setLetterOpen] = useState(false);
+  const [tab, setTab] = useState(() => {
+    const t = params.get("tab");
+    return t === "letters" || t === "tracker" ? t : "cvs";
+  });
   const [filter, setFilter] = useState<LangFilter>("all");
   const [highlight, setHighlight] = useState<string | null>(null);
 
@@ -39,7 +46,12 @@ export function Dashboard() {
     () => state.docs.filter((d) => d.type === "cv" && (filter === "all" || d.language === filter)),
     [state.docs, filter],
   );
-  const letters = useMemo(() => state.docs.filter((d) => d.type === "coverLetter"), [state.docs]);
+  const letters = useMemo(
+    () => state.docs.filter((d) => d.type === "coverLetter" && (filter === "all" || d.language === filter)),
+    [state.docs, filter],
+  );
+  const allCvs = useMemo(() => state.docs.filter((d): d is CvDocument => d.type === "cv"), [state.docs]);
+  const cvById = useMemo(() => new Map(allCvs.map((c) => [c.id, c])), [allCvs]);
 
   useEffect(() => {
     if (!highlight) return;
@@ -88,22 +100,23 @@ export function Dashboard() {
         </p>
       )}
 
-      <Tabs defaultValue="cvs" className="mt-6">
+      <Tabs value={tab} onValueChange={setTab} className="mt-6">
         <div className="flex flex-wrap items-center gap-3">
           <TabsList>
-            <TabsTrigger value="cvs">
+            <TabsTrigger value="cvs" data-testid="tab-cvs">
               <FilePlus2Icon />
               {t("dashboard.tabCvs")}
             </TabsTrigger>
-            <TabsTrigger value="letters">
+            <TabsTrigger value="letters" data-testid="tab-letters">
               <MailIcon />
               {t("dashboard.tabLetters")}
             </TabsTrigger>
-            <TabsTrigger value="tracker">
+            <TabsTrigger value="tracker" data-testid="tab-tracker">
               <KanbanSquareIcon />
               {t("dashboard.tabTracker")}
             </TabsTrigger>
           </TabsList>
+          {tab !== "tracker" && (
           <div role="group" aria-label={t("dashboard.filterLabel")} className="ms-auto flex gap-1 rounded-lg border bg-card p-1">
             {(["all", "he", "en"] as const).map((f) => (
               <button
@@ -121,6 +134,7 @@ export function Dashboard() {
               </button>
             ))}
           </div>
+          )}
         </div>
 
         <TabsContent value="cvs">
@@ -146,25 +160,41 @@ export function Dashboard() {
           )}
         </TabsContent>
         <TabsContent value="letters">
-          {letters.length === 0 ? (
-            <EmptyState title={t("dashboard.emptyLettersTitle")} body={t("dashboard.emptyLettersBody")} />
+          {state.status !== "loading" && letters.length === 0 ? (
+            <EmptyState
+              title={t("dashboard.emptyLettersTitle")}
+              body={t("dashboard.emptyLettersBody")}
+              action={
+                <Button onClick={() => setLetterOpen(true)} data-testid="new-letter-empty">
+                  <PlusIcon />
+                  {t("dashboard.newLetter")}
+                </Button>
+              }
+            />
           ) : (
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {letters.map((doc) => (
-                <li key={doc.id}>
-                  <DocumentCard doc={doc} />
-                </li>
-              ))}
-            </ul>
+            <div className="grid gap-4">
+              <Button className="justify-self-start" variant="outline" onClick={() => setLetterOpen(true)} data-testid="new-letter">
+                <PlusIcon />
+                {t("dashboard.newLetter")}
+              </Button>
+              <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-testid="letter-grid">
+                {letters.map((doc) => (
+                  <li key={doc.id}>
+                    <DocumentCard doc={doc} linkedCv={doc.type === "coverLetter" && doc.linkedCvId ? cvById.get(doc.linkedCvId) : null} />
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </TabsContent>
         <TabsContent value="tracker">
-          <EmptyState title={t("dashboard.trackerTitle")} body={t("dashboard.trackerBody")} />
+          <JobTracker docs={state.docs} />
         </TabsContent>
       </Tabs>
 
       <CreateCvDialog open={createOpen} onOpenChange={setCreateOpen} onCreated={setHighlight} />
       <ImportDialog open={importOpen} onOpenChange={setImportOpen} />
+      <NewLetterDialog open={letterOpen} onOpenChange={setLetterOpen} cvs={allCvs} />
     </div>
   );
 }

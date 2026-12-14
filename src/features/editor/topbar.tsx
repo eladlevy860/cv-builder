@@ -30,14 +30,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { docActions } from "@/features/dashboard/actions";
 import { cn } from "@/lib/utils";
-import { editorActions, useEditorStore } from "./store";
+import { editorActions, useEditorStore, type DocumentStore } from "./store";
 import { HistoryDialog } from "./history-dialog";
 import { otherLanguage } from "@/core/model/operations";
 import { useExport } from "@/features/export/use-export";
 
-function SaveStatus() {
+export function SaveStatus({ store = useEditorStore as unknown as DocumentStore }: { store?: DocumentStore }) {
   const t = useTranslations("editor.status");
-  const status = useEditorStore((s) => s.saveStatus);
+  const status = store((s) => s.saveStatus);
   const icon =
     status === "saved" ? (
       <CheckIcon className="size-3.5" />

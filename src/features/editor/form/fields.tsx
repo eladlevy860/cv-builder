@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { XIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -11,9 +11,14 @@ import type { DateRange, Language, Skill, YearMonth } from "@/core/model/schema"
 import { cn } from "@/lib/utils";
 import { useEditorStore } from "../store";
 
+/** Set by editors other than the CV editor (cover letters) to give their document's language. */
+export const DocLangContext = createContext<Language | null>(null);
+
 /** Language of the document being edited (drives spellcheck via `lang`). */
 export function useDocLang(): Language {
-  return useEditorStore((s) => s.doc?.language ?? "he");
+  const fromContext = useContext(DocLangContext);
+  const fromCv = useEditorStore((s) => s.doc?.language ?? "he");
+  return fromContext ?? fromCv;
 }
 
 export function FieldShell({

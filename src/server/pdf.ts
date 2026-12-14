@@ -1,5 +1,5 @@
 import { chromium, type Browser } from "playwright";
-import type { CvDocument } from "@/core/model/schema";
+import type { AnyDocument } from "@/core/model/schema";
 
 /**
  * Server-side PDF rendering with headless Chromium.
@@ -32,7 +32,7 @@ function getBrowser(): Promise<Browser> {
 
 const TIMEOUT = 45_000;
 
-export async function renderPdf(doc: CvDocument, origin: string): Promise<Buffer> {
+export async function renderPdf(doc: AnyDocument, origin: string): Promise<Buffer> {
   let browser: Browser;
   try {
     browser = await getBrowser();

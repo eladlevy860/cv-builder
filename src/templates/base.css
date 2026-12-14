@@ -432,3 +432,65 @@
   font-size: 0.92em;
   color: #4b5563;
 }
+
+/* ---------------------------------------------------------------- cover letters */
+
+.cv-letter .cv-block[data-section-id="letter"] {
+  /* Letters ignore CV-only indents (Minimal's label column, Timeline's axis). */
+  padding-inline-start: 0 !important;
+}
+.cv-letter .cv-block[data-section-id="letter"] > * {
+  margin-inline-start: 0 !important;
+}
+.cv-letter {
+  --cv-letter-gap: calc(var(--cv-gap) * 1.2);
+}
+.cv-letter-date {
+  color: #4b5563;
+  margin-block-end: var(--cv-letter-gap);
+}
+.cv-letter-to {
+  margin-block-end: var(--cv-letter-gap);
+  color: #374151;
+}
+.cv-letter-to p:first-child {
+  font-weight: 600;
+  color: #111827;
+}
+.cv-letter-subject {
+  font-weight: 600;
+  color: #111827;
+  margin-block-end: var(--cv-letter-gap);
+}
+.cv-letter-subject-label {
+  color: var(--cv-accent);
+}
+.cv-letter[lang="he"] .cv-letter-subject-text {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.cv-letter-opening {
+  margin-block-end: 0.8em;
+}
+.cv-letter-para {
+  margin-block-end: 0.8em;
+  text-align: justify;
+}
+.cv-letter-closing {
+  margin-block-start: var(--cv-letter-gap);
+}
+.cv-letter-signature {
+  margin-block-start: 0.4em;
+  font-family: var(--cv-font-heading);
+  font-weight: 700;
+  font-size: 1.1em;
+  color: var(--cv-accent);
+}
+
+/* Two-column templates whose side column has nothing to show use the full width. */
+.cv-no-side .cv-2col-body {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.cv-no-side .cv-2col-body > [data-region="side"] {
+  display: none;
+}

@@ -5,7 +5,9 @@ import { getTemplateMeta } from "./meta";
 import { getTemplate } from "./registry";
 import { themeStyle } from "./theme-vars";
 import type { Block, RenderContext, TemplateDefinition } from "./types";
-import type { CvDocument } from "@/core/model/schema";
+import { letterAsCv } from "@/core/letter";
+import type { CoverLetterDocument, CvDocument } from "@/core/model/schema";
+import { letterBlocks } from "./letter";
 
 export type PagePlan = { main: string[][]; side: string[][]; stats: LayoutStats };
 
@@ -86,16 +88,18 @@ function PageShell({
   children,
   measure,
   pageIndex,
+  extraClass = "",
 }: {
   ctx: RenderContext;
   template: TemplateDefinition;
   children: ReactNode;
   measure?: string;
   pageIndex?: number;
+  extraClass?: string;
 }) {
   return (
     <div
-      className={`cv-page ${template.className} cv-hs-${ctx.theme.headingStyle} ${ctx.theme.showIcons ? "" : "cv-no-icons"}`}
+      className={`cv-page ${template.className} cv-hs-${ctx.theme.headingStyle} ${ctx.theme.showIcons ? "" : "cv-no-icons"} ${extraClass}`}
       dir={ctx.dir}
       lang={ctx.lang}
       style={themeStyle(ctx.theme)}
@@ -139,14 +143,15 @@ export function makeContext(doc: CvDocument): RenderContext {
  * always agree on page breaks.
  */
 export function PagedDocument({
-  doc,
+  doc: input,
   onPageCount,
   onStats,
   onReady,
   pageGap,
   renderPage,
 }: {
-  doc: CvDocument;
+  /** A CV, or a cover letter (rendered in its template's frame with the letter as content). */
+  doc: CvDocument | CoverLetterDocument;
   onPageCount?: (n: number) => void;
   /** Called whenever the measured layout changes. */
   onStats?: (stats: LayoutStats) => void;
@@ -156,9 +161,14 @@ export function PagedDocument({
   /** Optional wrapper around each page (e.g. page labels in the preview). */
   renderPage?: (page: ReactNode, index: number, count: number) => ReactNode;
 }) {
+  const doc = useMemo(() => (input.type === "coverLetter" ? letterAsCv(input) : input), [input]);
   const template = getTemplate(doc.templateId);
   const ctx = useMemo(() => makeContext(doc), [doc]);
-  const layout = useMemo(() => template.build(ctx), [template, ctx]);
+  const layout = useMemo(() => {
+    const base = template.build(ctx);
+    return input.type === "coverLetter" ? { ...base, main: letterBlocks(input, ctx) } : base;
+  }, [template, ctx, input]);
+  const extraClass = `${input.type === "coverLetter" ? "cv-letter" : ""} ${layout.side.length === 0 ? "cv-no-side" : ""}`;
   const fontsVersion = useFontsVersion();
   const measureRef = useRef<HTMLDivElement>(null);
   const [plan, setPlan] = useState<PagePlan | null>(null);
@@ -224,13 +234,13 @@ export function PagedDocument({
   return (
     <>
       <div ref={measureRef} className="cv-measure" aria-hidden inert>
-        <PageShell ctx={ctx} template={template} measure="first">
+        <PageShell ctx={ctx} template={template} measure="first" extraClass={extraClass}>
           <Frame ctx={ctx} pageIndex={0} header={layout.header} main={null} side={null} />
         </PageShell>
-        <PageShell ctx={ctx} template={template} measure="rest">
+        <PageShell ctx={ctx} template={template} measure="rest" extraClass={extraClass}>
           <Frame ctx={ctx} pageIndex={1} header={null} main={null} side={null} />
         </PageShell>
-        <PageShell ctx={ctx} template={template} measure="blocks">
+        <PageShell ctx={ctx} template={template} measure="blocks" extraClass={extraClass}>
           <Frame
             ctx={ctx}
             pageIndex={0}
@@ -247,7 +257,7 @@ export function PagedDocument({
       <div className="cv-pages" style={pageGap ? { gap: pageGap } : undefined}>
         {Array.from({ length: count }, (_, i) => {
           const page = (
-            <PageShell key={i} ctx={ctx} template={template} pageIndex={i}>
+            <PageShell key={i} ctx={ctx} template={template} pageIndex={i} extraClass={extraClass}>
               <Frame
                 ctx={ctx}
                 pageIndex={i}

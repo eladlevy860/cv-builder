@@ -11,14 +11,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Snapshot } from "@/core/model/schema";
 import { getStorage } from "@/core/storage";
-import { useEditorStore } from "./store";
+import { useEditorStore, type DocumentStore } from "./store";
 import { saveSnapshot } from "./use-autosave";
 
-export function HistoryDialog() {
+export function HistoryDialog({ store = useEditorStore as unknown as DocumentStore }: { store?: DocumentStore }) {
   const t = useTranslations("history");
   const te = useTranslations("editor");
   const locale = useLocale();
-  const docId = useEditorStore((s) => s.doc!.id);
+  const docId = store((s) => s.doc!.id);
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<Snapshot[]>([]);
   const [name, setName] = useState("");
@@ -50,7 +50,7 @@ export function HistoryDialog() {
           className="flex items-end gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
-            await saveSnapshot(name.trim() || null, false);
+            await saveSnapshot(name.trim() || null, false, store);
             setName("");
             toast.success(te("versionSaved"));
             await refresh();
@@ -79,7 +79,9 @@ export function HistoryDialog() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  useEditorStore.getState().replace(s.data.type === "cv" ? s.data : useEditorStore.getState().doc!);
+                  const current = store.getState().doc!;
+                  // A snapshot only ever restores into a document of the same kind.
+                  store.getState().replace(s.data.type === current.type ? s.data : current);
                   toast.success(t("restored"));
                   setOpen(false);
                 }}

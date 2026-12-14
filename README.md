@@ -2,12 +2,13 @@
 
 A local-first web app for writing CVs and cover letters in **Hebrew (RTL)** and **English (LTR)**. Right-to-left support is built in from the start, not added afterwards. All data stays in your browser (IndexedDB). You can back everything up to JSON and restore it.
 
-> **Status: Phase 5 (Writing help and ATS tools) done.**
+> **Status: Phase 6 (Cover letters and job tracker) done.**
 > - **Phase 1:** the app shell in Hebrew and English with RTL mirroring, data model and migrations, Dexie storage, the dashboard, and JSON backup/import.
 > - **Phase 2:** the split-screen editor, every section type including Military Service, drag-and-drop, autosave, undo/redo, version history, a paginated live preview, and three templates.
 > - **Phase 3:** PDF via headless Chromium, a "Print / Save as PDF" fallback, Word export with right-to-left Hebrew paragraphs, and the bidi test strings checked in the preview, the PDF and the DOCX.
 > - **Phase 4:** all ten templates, a design panel, a template drawer showing your own CV in every template, real thumbnails on the dashboard, and page-length warnings with "fit on fewer pages".
 > - **Phase 5:** writing help per section (tips, bilingual action words, example bullets that insert), live length hints, a completeness score with links to each issue, an ATS plain-text view, Hebrew-aware job-ad keyword matching, and "copy in the other language" from the editor.
+> - **Phase 6:** cover letters that use a linked CV's template, design and header (with PDF, print and Word export), and a kanban job tracker.
 
 ## Requirements
 
@@ -124,6 +125,8 @@ src/
     render/entries.ts       format-independent view of items (shared by templates, DOCX, ATS text)
     writing/                tips, action verbs and examples (content.ts), length/weak-opening checks, completeness score
     ats/                    plain-text extraction, Hebrew-aware job-ad keyword matching
+    letter/                 cover letters: linking to a CV, dates, the parts shared by page and Word
+    tracker/                job applications: create, group by stage, move between columns
   templates/
     meta.ts                 metadata for all 10 templates
     registry.ts             the ten template definitions
@@ -139,6 +142,8 @@ src/
   features/editor/          store (history), autosave, form panels, design panel, template drawer, writing help,
                             review (score) and ATS tabs, preview, topbar
   features/thumbnail/       real first-page thumbnails (dashboard, drawer, create dialog, landing)
+  features/letter/          cover letter editor
+  features/tracker/         job tracker (kanban)
   components/ui/            shadcn/ui components
   components/shell/         header, locale switcher, theme toggle, providers
   i18n/                     next-intl config (cookie-based locale)
@@ -210,6 +215,21 @@ The UI only talks to `StorageAdapter` (`src/core/storage/adapter.ts`). `DexieSto
   - job-ad matching: paste an ad in Hebrew or English to see matched and missing keywords, a match score, and the ad with highlights. Missing known tools can be added to your skills with one click. The ad is kept per document in this browser.
 - **Hebrew keyword matching** (`src/core/ats/keywords.ts`): words are normalized (niqqud, geresh/gershayim and quotes removed, final letters folded), then reduced to candidate stems by stripping up to three prefix letters (ה ו ב ל מ ש כ) and one common ending (ים, ות, ית, ה, ת, י), never below three letters. Two words match when their stems overlap, so "בתכנון" matches "תכנון" and צה"ל matches צה״ל. Generic job-ad words (ניסיון, דרישות, יתרון…) are ignored, known tools and phrases (SolidWorks, GD&T, "ניהול פרויקטים") rank first, and Hebrew spellings of tools (מטלב, סולידוורקס) map to their Latin names. Unit tests are in `tests/unit/writing.test.ts`.
 - **Copy in the other language** (top bar): creates a copy in Hebrew or English with section titles, fonts and the "present" label switched, then opens it for you to translate.
+
+## Cover letters
+
+- **Create** from the Cover letters tab ("New cover letter") or from a CV card's menu ("Write a cover letter"). Fields: recipient (name or team, role, company, address), date, subject ("הנדון:" / "Re:"), greeting, body (rich text), closing and signature.
+- **Linked CV:** a letter linked to a CV uses that CV's template, colors, fonts and header (name, headline, contact details) at render and export time, so later CV edits show up in the letter (`resolveLetter` in `src/core/letter`). The letter also keeps a copy taken when it was linked, used if the CV is deleted. An unlinked letter has its own template, accent color and header fields.
+- **Rendering:** the paginator renders a letter inside the template's own frame and header, with the letter as the main content (`src/templates/letter.tsx`), so the preview, print and PDF match the CV. Two-column templates whose side column has nothing to show in a letter (Compact, Engineer, Bold) use the full width (`cv-no-side`).
+- **Export:** PDF (same Chromium pipeline), print, Word (header and letter paragraphs, right-to-left for Hebrew) and JSON. The editor has the same undo/redo, autosave, Ctrl+S versions and history as the CV editor: the editor store is a factory (`createDocumentStore`) with one instance for CVs and one for letters.
+
+## Job tracker
+
+The Job tracker tab is a kanban board with five columns: saved, applied, interview, offer and rejected. Each card holds the company, role, job-ad link, date, notes, and which CV and cover letter were sent (with links to open them).
+
+- Move cards by dragging with the mouse or touch, with the keyboard (focus a card, Space, arrow keys, Space), or with the card's "Move to" menu. Enter opens a card for editing.
+- In Hebrew the columns run right to left, starting with "saved".
+- Deleting a card can be undone from the toast. Applications are stored with the documents and included in the full backup.
 
 ## Templates and pagination
 

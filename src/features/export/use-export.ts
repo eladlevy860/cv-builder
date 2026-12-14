@@ -2,8 +2,17 @@
 
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import type { AnyDocument } from "@/core/model/schema";
+import { resolveLetter } from "@/core/letter";
+import type { AnyDocument, CoverLetterDocument, CvDocument } from "@/core/model/schema";
+import { getStorage } from "@/core/storage";
 import { downloadDocx, downloadPdf, openPrintView, PdfServerUnavailable } from "./export";
+
+/** A letter takes its linked CV's design and header; a CV is exported as is. */
+export async function exportable(doc: AnyDocument): Promise<CvDocument | CoverLetterDocument> {
+  if (doc.type !== "coverLetter" || !doc.linkedCvId) return doc;
+  const cv = await getStorage().getDocument(doc.linkedCvId);
+  return resolveLetter(doc, cv?.type === "cv" ? cv : null);
+}
 
 /** Export actions with localized progress/error toasts. */
 export function useExport() {
@@ -15,10 +24,9 @@ export function useExport() {
   }
 
   async function pdf(doc: AnyDocument) {
-    if (doc.type !== "cv") return;
     const id = toast.loading(t("pdfPreparing"));
     try {
-      await downloadPdf(doc);
+      await downloadPdf(await exportable(doc));
       toast.success(t("pdfReady"), { id });
     } catch (e) {
       if (e instanceof PdfServerUnavailable) {
@@ -31,10 +39,9 @@ export function useExport() {
   }
 
   async function docx(doc: AnyDocument) {
-    if (doc.type !== "cv") return;
     try {
-      await downloadDocx(doc);
-      toast.success(t("docxReady"), { description: t("docxHint") });
+      await downloadDocx(await exportable(doc));
+      toast.success(t("docxReady"), doc.type === "cv" ? { description: t("docxHint") } : undefined);
     } catch (e) {
       toast.error((e as Error).message);
     }

@@ -1,12 +1,12 @@
 "use client";
 
-import type { CvDocument } from "@/core/model/schema";
+import type { CoverLetterDocument, CvDocument } from "@/core/model/schema";
 import { downloadBlob, safeFilename } from "@/lib/download";
 
 export class PdfServerUnavailable extends Error {}
 
 /** Server-side PDF via headless Chromium (identical to the preview). */
-export async function downloadPdf(doc: CvDocument): Promise<void> {
+export async function downloadPdf(doc: CvDocument | CoverLetterDocument): Promise<void> {
   const res = await fetch("/api/pdf", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -20,13 +20,13 @@ export async function downloadPdf(doc: CvDocument): Promise<void> {
     const info = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(info.message || res.statusText);
   }
-  downloadBlob(`${safeFilename(doc.title, "cv")}.pdf`, await res.blob());
+  downloadBlob(`${safeFilename(doc.title, doc.type === "cv" ? "cv" : "cover-letter")}.pdf`, await res.blob());
 }
 
 /** Word export, generated in the browser. The docx library is loaded on demand. */
-export async function downloadDocx(doc: CvDocument): Promise<void> {
+export async function downloadDocx(doc: CvDocument | CoverLetterDocument): Promise<void> {
   const { docxToBlob } = await import("@/core/export/docx");
-  downloadBlob(`${safeFilename(doc.title, "cv")}.docx`, await docxToBlob(doc));
+  downloadBlob(`${safeFilename(doc.title, doc.type === "cv" ? "cv" : "cover-letter")}.docx`, await docxToBlob(doc));
 }
 
 /**

@@ -16,7 +16,8 @@ import { classifyContact, formatIsraeliPhone, splitRuns } from "../bidi";
 import { sectionTitle } from "../i18n-doc/labels";
 import { FONTS } from "../model/fonts";
 import type { RichText, RTInline } from "../model/richtext";
-import type { CvDocument, Language, Section, SectionItem, SectionOf } from "../model/schema";
+import type { CoverLetterDocument, CvDocument, Language, Section, SectionItem, SectionOf } from "../model/schema";
+import { LETTER_LABELS, letterAsCv, letterParts } from "../letter";
 import { extraLabel, levelLabel, renderableSections, toEntry, type Entry } from "../render/entries";
 import { getTemplateMeta } from "../../templates/meta";
 
@@ -183,11 +184,11 @@ function inlineChildren(ctx: Ctx, nodes: RTInline[] | undefined): ParagraphChild
   return out;
 }
 
-function richText(ctx: Ctx, rt: RichText): Paragraph[] {
+function richText(ctx: Ctx, rt: RichText, paragraphAfter = 0): Paragraph[] {
   const out: Paragraph[] = [];
   for (const block of rt.content) {
     if (block.type === "paragraph") {
-      out.push(para(ctx, inlineChildren(ctx, block.content)));
+      out.push(para(ctx, inlineChildren(ctx, block.content), paragraphAfter ? { spacing: { after: paragraphAfter } } : {}));
       continue;
     }
     const ordered = block.type === "orderedList";
@@ -323,8 +324,43 @@ function headerParagraphs(ctx: Ctx): Paragraph[] {
   return out;
 }
 
-export function buildDocx(doc: CvDocument): Document {
-  const density = wordDensity(doc);
+/** The cover letter after the header: date, recipient, subject, opening, body, closing and signature. */
+function letterParagraphs(ctx: Ctx, letter: CoverLetterDocument, today?: Date): Paragraph[] {
+  const p = letterParts(letter, today);
+  const out: Paragraph[] = [];
+  const space = Math.max(ctx.gap, 200);
+  out.push(para(ctx, field(ctx, p.date, { color: "4B5563" }), { spacing: { before: space, after: space } }));
+  p.recipient.forEach((line, i) =>
+    out.push(para(ctx, field(ctx, line, i === 0 ? { bold: true } : { color: "374151" }), { spacing: { after: i === p.recipient.length - 1 ? space : 0 } })),
+  );
+  if (p.subject) {
+    out.push(
+      para(
+        ctx,
+        [
+          ...runs(ctx, `${LETTER_LABELS[ctx.lang].subject} `, { bold: true, color: ctx.accent.slice(1) }),
+          ...field(ctx, p.subject, { bold: true, ...(ctx.rtl ? { underline: {} } : {}) }),
+        ],
+        { spacing: { after: space } },
+      ),
+    );
+  }
+  if (p.opening) out.push(para(ctx, field(ctx, p.opening), { spacing: { after: 160 } }));
+  if (p.body) {
+    out.push(...richText(ctx, p.body, 160));
+  }
+  if (p.closing) out.push(para(ctx, field(ctx, p.closing), { spacing: { before: space } }));
+  if (p.signature) {
+    out.push(para(ctx, field(ctx, p.signature, { bold: true, color: ctx.accent.slice(1), font: ctx.headingFont, size: Math.round(ctx.size * 1.1) }), { spacing: { before: 80 } }));
+  }
+  return out;
+}
+
+export function buildDocx(input: CvDocument | CoverLetterDocument, today?: Date): Document {
+  const letter = input.type === "coverLetter" ? input : null;
+  const doc = letter ? letterAsCv(letter) : (input as CvDocument);
+  // A letter is a single column of prose: no compaction needed.
+  const density = letter ? 1 : wordDensity(doc);
   const page = PAGE[doc.theme.pageSize];
   const margin = convertMillimetersToTwip(doc.theme.pageMargins);
   const ctx: Ctx = {
@@ -339,7 +375,10 @@ export function buildDocx(doc: CvDocument): Document {
     contentWidth: convertMillimetersToTwip(page.w) - 2 * margin,
     listInstance: 0,
   };
-  const children = [...headerParagraphs(ctx), ...renderableSections(doc).flatMap((s) => sectionParagraphs(ctx, s))];
+  const children = [
+    ...headerParagraphs(ctx),
+    ...(letter ? letterParagraphs(ctx, letter, today) : renderableSections(doc).flatMap((s) => sectionParagraphs(ctx, s))),
+  ];
   const bulletIndent = { start: 360, hanging: 260 };
   return new Document({
     creator: doc.basics.name || "CV Builder",
@@ -390,10 +429,10 @@ export function buildDocx(doc: CvDocument): Document {
   });
 }
 
-export async function docxToBlob(doc: CvDocument): Promise<Blob> {
+export async function docxToBlob(doc: CvDocument | CoverLetterDocument): Promise<Blob> {
   return Packer.toBlob(buildDocx(doc));
 }
 
-export async function docxToBuffer(doc: CvDocument): Promise<Buffer> {
+export async function docxToBuffer(doc: CvDocument | CoverLetterDocument): Promise<Buffer> {
   return Packer.toBuffer(buildDocx(doc));
 }

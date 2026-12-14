@@ -12,6 +12,7 @@ import {
   FileTextIcon,
   FileTypeIcon,
   LanguagesIcon,
+  MailPlusIcon,
   PencilIcon,
   PrinterIcon,
   SquareArrowOutUpRightIcon,
@@ -30,17 +31,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { otherLanguage } from "@/core/model/operations";
-import type { AnyDocument } from "@/core/model/schema";
+import { resolveLetter } from "@/core/letter";
+import type { AnyDocument, CvDocument } from "@/core/model/schema";
 import { getTemplateMeta } from "@/templates/meta";
 import { relativeTime } from "@/lib/relative-time";
 import { useExport } from "@/features/export/use-export";
 import { docActions } from "./actions";
 import { DeleteDialog } from "./delete-dialog";
 import { CvThumbnail } from "@/features/thumbnail/cv-thumbnail";
-import { DocThumbnail } from "./doc-thumbnail";
+import { useRouter } from "next/navigation";
+import { createLetterFor } from "./new-letter-dialog";
 import { RenameDialog } from "./rename-dialog";
 
-export function DocumentCard({ doc }: { doc: AnyDocument }) {
+export function DocumentCard({ doc, linkedCv }: { doc: AnyDocument; linkedCv?: CvDocument | null }) {
+  const router = useRouter();
   const t = useTranslations();
   const locale = useLocale();
   const exporter = useExport();
@@ -69,11 +73,7 @@ export function DocumentCard({ doc }: { doc: AnyDocument }) {
       data-doc-id={doc.id}
     >
       <Link href={href} className="block bg-muted/60 p-4 outline-none" tabIndex={-1} aria-hidden>
-        {doc.type === "cv" ? (
-          <CvThumbnail doc={doc} className="rounded-sm shadow-paper" />
-        ) : (
-          <DocThumbnail doc={doc} className="rounded-sm shadow-paper" />
-        )}
+        <CvThumbnail doc={doc.type === "cv" ? doc : resolveLetter(doc, linkedCv)} className="rounded-sm shadow-paper" />
       </Link>
       <div className="flex items-start gap-2 border-t p-3">
         <div className="min-w-0 flex-1">
@@ -86,7 +86,13 @@ export function DocumentCard({ doc }: { doc: AnyDocument }) {
             <Badge variant={doc.language === "he" ? "secondary" : "outline"} lang={doc.language} data-testid="lang-badge">
               {doc.language === "he" ? t("common.langBadgeHe") : t("common.langBadgeEn")}
             </Badge>
-            <span>{meta.name[locale === "he" ? "he" : "en"]}</span>
+            {doc.type === "coverLetter" && linkedCv ? (
+              <span className="min-w-0 truncate">
+                {t.rich("card.forCv", { title: linkedCv.title, bdi: (c) => <bdi>{c}</bdi> })}
+              </span>
+            ) : (
+              <span>{meta.name[locale === "he" ? "he" : "en"]}</span>
+            )}
             <span aria-hidden>·</span>
             <time dateTime={doc.updatedAt}>{t("card.edited", { when })}</time>
           </div>
@@ -114,6 +120,28 @@ export function DocumentCard({ doc }: { doc: AnyDocument }) {
               <LanguagesIcon />
               {t("card.cloneOther", { language: targetName })}
             </DropdownMenuItem>
+            {doc.type === "cv" && (
+              <DropdownMenuItem
+                onSelect={() =>
+                  void run(async () => {
+                    const id = await createLetterFor(doc, doc.language);
+                    router.push(`/editor/${id}`);
+                  })
+                }
+                data-testid="write-letter"
+              >
+                <MailPlusIcon />
+                {t("card.writeLetter")}
+              </DropdownMenuItem>
+            )}
+            {doc.type === "coverLetter" && linkedCv && (
+              <DropdownMenuItem asChild>
+                <Link href={`/editor/${linkedCv.id}`}>
+                  <SquareArrowOutUpRightIcon className="rtl:-scale-x-100" />
+                  {t("card.openLinkedCv")}
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => setRenameOpen(true)}>
               <PencilIcon />
               {t("card.rename")}
@@ -124,15 +152,15 @@ export function DocumentCard({ doc }: { doc: AnyDocument }) {
                 {t("card.download")}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
-                <DropdownMenuItem disabled={doc.type !== "cv"} onSelect={() => void exporter.pdf(doc)}>
+                <DropdownMenuItem onSelect={() => void exporter.pdf(doc)}>
                   <FileTextIcon />
                   {t("card.downloadPdf")}
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled={doc.type !== "cv"} onSelect={() => void exporter.docx(doc)}>
+                <DropdownMenuItem onSelect={() => void exporter.docx(doc)}>
                   <FileTypeIcon />
                   {t("card.downloadDocx")}
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled={doc.type !== "cv"} onSelect={() => void exporter.print(doc)}>
+                <DropdownMenuItem onSelect={() => void exporter.print(doc)}>
                   <PrinterIcon />
                   {t("editor.print")}
                 </DropdownMenuItem>

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { migrateDocument } from "@/core/migrations";
-import type { CvDocument } from "@/core/model/schema";
+import { createSampleLetter, resolveLetter } from "@/core/letter";
+import type { AnyDocument, CoverLetterDocument, CvDocument } from "@/core/model/schema";
 import { createSampleCv } from "@/core/samples";
 import { getStorage } from "@/core/storage";
 import { applyTemplate } from "@/templates/apply";
@@ -21,30 +22,39 @@ declare global {
  * Where the document comes from:
  * - `window.__CV_DOC__` — injected by the Chromium PDF renderer;
  * - `?id=<docId>` — read from this browser's storage (print fallback);
- * - `?sample=he|en&template=<id>` — sample data (visual tests).
+ * - `?sample=he|en&template=<id>` — sample data (visual tests);
+ *   add `&letter=1` for the sample cover letter in that template.
+ *
+ * Letters are shown with their linked CV's design and header.
  */
-async function loadDoc(): Promise<CvDocument | null> {
-  if (window.__CV_DOC__) {
-    const doc = migrateDocument(window.__CV_DOC__);
-    return doc.type === "cv" ? doc : null;
-  }
+type RenderDoc = CvDocument | CoverLetterDocument;
+
+async function withLinkedCv(doc: AnyDocument): Promise<RenderDoc> {
+  if (doc.type !== "coverLetter" || !doc.linkedCvId) return doc;
+  const cv = await getStorage().getDocument(doc.linkedCvId);
+  return resolveLetter(doc, cv?.type === "cv" ? cv : null);
+}
+
+async function loadDoc(): Promise<RenderDoc | null> {
+  // Injected by the PDF renderer, already resolved by the client.
+  if (window.__CV_DOC__) return migrateDocument(window.__CV_DOC__);
   const params = new URLSearchParams(window.location.search);
   const id = params.get("id");
   if (id) {
     const doc = await getStorage().getDocument(id);
-    return doc?.type === "cv" ? doc : null;
+    return doc ? withLinkedCv(doc) : null;
   }
   const sample = params.get("sample");
   if (sample === "he" || sample === "en") {
-    const doc = createSampleCv(sample);
-    applyTemplate(doc, params.get("template") ?? "classic", true);
-    return doc;
+    const cv = createSampleCv(sample);
+    applyTemplate(cv, params.get("template") ?? "classic", true);
+    return params.get("letter") === "1" ? resolveLetter(createSampleLetter(sample, cv), cv) : cv;
   }
   return null;
 }
 
 export function RenderView() {
-  const [state, setState] = useState<{ doc: CvDocument | null } | null>(null);
+  const [state, setState] = useState<{ doc: RenderDoc | null } | null>(null);
   const [pages, setPages] = useState(0);
 
   useEffect(() => {

@@ -102,3 +102,24 @@ describe("DOCX export", () => {
     expect(all).not.toContain("מדריך מעבדה");
   });
 });
+
+describe("DOCX cover letter", () => {
+  it("Hebrew letter: CV header, date, recipient, subject, body and signature in reading order, RTL", async () => {
+    const { createSampleLetter, resolveLetter } = await import("@/core/letter");
+    const cv = createSampleCv("he");
+    const letter = resolveLetter(createSampleLetter("he", cv), cv);
+    const buf = await docxToBuffer(letter);
+    fs.mkdirSync(OUT, { recursive: true });
+    fs.writeFileSync(path.join(OUT, "letter-he.docx"), buf);
+    const paras = (await readDocx(buf)).filter((p) => p.text.trim());
+    const texts = paras.map((p) => p.text);
+    const at = (s: string) => texts.findIndex((t) => t.includes(s));
+    const order = ["נועם כהן", "14 בדצמבר 2026", "מחלקת משאבי אנוש", "הנדון:", "שלום רב,", "05/2025 – היום", "(2023–2025)", "בברכה,"];
+    const idx = order.map(at);
+    expect(idx.every((i) => i >= 0), JSON.stringify(idx)).toBe(true);
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+    expect(texts[texts.length - 1]).toBe("נועם כהן"); // signature
+    expect(paras.every((p) => p.bidi)).toBe(true);
+    expect(texts.some((t) => t.includes("elad@example.com"))).toBe(true);
+  });
+});
