@@ -189,7 +189,13 @@ when changing templates or the parser.
 
 - Development happened on branch `claude/bilingual-cv-builder-c9dr3p`, merged into `main`
   through pull requests. `main` is the released code.
-- Versions follow SemVer with tags `vX.Y.Z` and GitHub Releases; record changes in
-  `CHANGELOG.md` and bump `version` in package.json for each release.
+- Versions follow SemVer with tags `vX.Y.Z` and GitHub Releases. **Releases are automatic**:
+  `.github/workflows/release.yml` creates the tag and the Release (notes = that version's
+  section of `CHANGELOG.md`, extracted by `.github/scripts/release-notes.mjs`) when the
+  version in package.json changes on `main`. To release: add a `## [X.Y.Z] - date` section
+  to CHANGELOG.md (move items from Unreleased), bump `version` (`npm version X.Y.Z
+  --no-git-tag-version`), PR into `main`, merge. The owner does not want to do release
+  steps by hand. Cloud sessions here cannot create releases or push tags directly (blocked
+  for this session type); the workflow is the way.
 - Commit messages: a short summary line, then what changed and why.
 - `test-output/` (generated PDFs/DOCX/screenshots) is git-ignored.
