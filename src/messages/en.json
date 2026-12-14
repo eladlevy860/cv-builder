@@ -70,7 +70,8 @@
     "count": "{count, plural, =0 {No documents} one {# document} other {# documents}}",
     "backupDone": "Backup downloaded",
     "storageError": "Could not open local storage. Private browsing may block IndexedDB.",
-    "newLetter": "New cover letter"
+    "newLetter": "New cover letter",
+    "importCv": "From PDF / Word"
   },
   "card": {
     "menu": "Actions for {title}",
@@ -120,8 +121,8 @@
     "blankBody": "Empty sections ready to fill",
     "sample": "From the sample",
     "sampleBody": "A mechanical engineering student CV to edit",
-    "importJson": "Import JSON",
-    "importBody": "A CV Builder export or a JSON Resume file",
+    "importJson": "Import a file",
+    "importBody": "A PDF or Word CV, or a JSON backup.",
     "created": "CV created"
   },
   "import": {
@@ -643,5 +644,23 @@
     "dragInstructions": "Press Space to pick up a card, use the arrow keys to move it between columns, then press Space to drop it, or Escape to cancel.",
     "dragOver": "{name} is over {stage}.",
     "dropped": "{name} moved to {stage}."
+  },
+  "importCv": {
+    "title": "Import a CV",
+    "reading": "Reading the file…",
+    "found": "Here is what was recognized. You can fix anything in the editor afterwards.",
+    "name": "Name",
+    "contacts": "Contact",
+    "sections": "Sections",
+    "items": "{count, plural, =0 {no items} one {1 item} other {# items}}",
+    "unplaced": "{count, plural, one {One line} other {# lines}} couldn't be placed and went into a section to check at the end.",
+    "language": "CV language",
+    "template": "Template",
+    "checkHint": "Imports are a best guess: check dates, titles and bullets before you send the CV.",
+    "create": "Create CV",
+    "created": "CV imported",
+    "unsupported": "Choose a PDF or Word (.docx) file. Older .doc files: save them as .docx first.",
+    "noText": "No text was found. The file may be a scanned image; this import reads text, not pictures.",
+    "failed": "Could not read the file: {message}"
   }
 }

@@ -268,14 +268,18 @@
   padding-inline-start: 1.05em;
 }
 .cv-rt ul > li::before {
-  content: "";
+  /* A real "•" (transparent) so the PDF's text has bullets for ATS systems and import;
+     the visible dot is painted behind it, centered on the first line. */
+  content: "•";
+  color: transparent;
   position: absolute;
   inset-inline-start: 0.2em;
-  top: calc(0.5lh - 0.17em);
+  top: 0;
   width: 0.34em;
-  height: 0.34em;
-  border-radius: 50%;
-  background: var(--cv-accent);
+  height: 1lh;
+  line-height: inherit;
+  overflow: hidden;
+  background: radial-gradient(circle closest-side, var(--cv-accent) calc(100% - 0.6px), transparent 100%) center / 0.34em 0.34em no-repeat;
 }
 .cv-rt ol {
   list-style: decimal;

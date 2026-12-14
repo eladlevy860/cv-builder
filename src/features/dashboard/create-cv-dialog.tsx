@@ -17,6 +17,7 @@ import { TEMPLATES } from "@/templates/meta";
 import { cn } from "@/lib/utils";
 import { CvThumbnail } from "@/features/thumbnail/cv-thumbnail";
 import { importFile, summarizeImport } from "./import-dialog";
+import { CV_FILE_ACCEPT, isCvFile } from "@/features/import/import-cv-dialog";
 
 type Step = 0 | 1 | 2;
 
@@ -24,10 +25,13 @@ export function CreateCvDialog({
   open,
   onOpenChange,
   onCreated,
+  onCvFile,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (id: string) => void;
+  /** A PDF or Word file was chosen: the dashboard opens the import review. */
+  onCvFile?: (file: File, templateId: string) => void;
 }) {
   const t = useTranslations();
   const ti = useTranslations("import");
@@ -75,6 +79,11 @@ export function CreateCvDialog({
 
   async function onFile(file: File | undefined) {
     if (!file) return;
+    if (isCvFile(file)) {
+      reset(false);
+      onCvFile?.(file, templateId);
+      return;
+    }
     setBusy(true);
     try {
       const { result } = await importFile(file);
@@ -215,7 +224,7 @@ export function CreateCvDialog({
             <input
               ref={fileRef}
               type="file"
-              accept="application/json,.json"
+              accept={`application/json,.json,${CV_FILE_ACCEPT}`}
               className="sr-only"
               tabIndex={-1}
               data-testid="create-import-file"

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArchiveIcon, FilePlus2Icon, KanbanSquareIcon, MailIcon, PlusIcon, UploadIcon } from "lucide-react";
+import { ArchiveIcon, FileInputIcon, FilePlus2Icon, KanbanSquareIcon, MailIcon, PlusIcon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CvDocument, Language } from "@/core/model/schema";
@@ -16,6 +16,7 @@ import { CreateCvDialog } from "./create-cv-dialog";
 import { DocumentCard } from "./document-card";
 import { ImportDialog } from "./import-dialog";
 import { NewLetterDialog } from "./new-letter-dialog";
+import { CV_FILE_ACCEPT, ImportCvDialog } from "@/features/import/import-cv-dialog";
 
 type LangFilter = "all" | Language;
 
@@ -27,6 +28,8 @@ export function Dashboard() {
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
+  const [cvFile, setCvFile] = useState<{ file: File; template?: string } | null>(null);
+  const cvFileInput = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState(() => {
     const t = params.get("tab");
     return t === "letters" || t === "tracker" ? t : "cvs";
@@ -87,6 +90,24 @@ export function Dashboard() {
             <UploadIcon />
             {t("dashboard.import")}
           </Button>
+          <Button variant="outline" onClick={() => cvFileInput.current?.click()} data-testid="import-cv-btn">
+            <FileInputIcon />
+            {t("dashboard.importCv")}
+          </Button>
+          <input
+            ref={cvFileInput}
+            type="file"
+            accept={CV_FILE_ACCEPT}
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            data-testid="import-cv-file"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) setCvFile({ file: f });
+              e.target.value = "";
+            }}
+          />
           <Button onClick={() => setCreateOpen(true)} data-testid="new-cv">
             <PlusIcon />
             {t("dashboard.newCv")}
@@ -192,7 +213,8 @@ export function Dashboard() {
         </TabsContent>
       </Tabs>
 
-      <CreateCvDialog open={createOpen} onOpenChange={setCreateOpen} onCreated={setHighlight} />
+      <CreateCvDialog open={createOpen} onOpenChange={setCreateOpen} onCreated={setHighlight} onCvFile={(file, template) => setCvFile({ file, template })} />
+      <ImportCvDialog file={cvFile?.file ?? null} defaultTemplate={cvFile?.template} onClose={() => setCvFile(null)} />
       <ImportDialog open={importOpen} onOpenChange={setImportOpen} />
       <NewLetterDialog open={letterOpen} onOpenChange={setLetterOpen} cvs={allCvs} />
     </div>
