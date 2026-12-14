@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { detectDir, hasHebrew, splitRuns } from "@/core/bidi";
-import type { RichText, RTInline, RTMark } from "@/core/model/richtext";
+import { safeHref, type RichText, type RTInline, type RTMark } from "@/core/model/richtext";
 import type { Dir, RenderContext } from "../types";
 
 /**
@@ -65,9 +65,9 @@ function withMarks(node: ReactNode, marks: RTMark[] | undefined, key: number): R
   for (const m of marks ?? []) {
     if (m.type === "bold") out = <strong key={key}>{out}</strong>;
     else if (m.type === "italic") out = <em key={key}>{out}</em>;
-    else if (m.type === "link")
+    else if (m.type === "link" && safeHref(m.attrs.href))
       out = (
-        <a key={key} href={m.attrs.href}>
+        <a key={key} href={safeHref(m.attrs.href)}>
           {out}
         </a>
       );

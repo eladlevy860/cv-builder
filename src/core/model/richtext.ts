@@ -152,7 +152,10 @@ function normMarks(marks: AnyNode["marks"]): RTMark[] | undefined {
   for (const m of marks) {
     if (m.type === "bold") out.push({ type: "bold" });
     else if (m.type === "italic") out.push({ type: "italic" });
-    else if (m.type === "link" && typeof m.attrs?.href === "string") out.push({ type: "link", attrs: { href: m.attrs.href } });
+    else if (m.type === "link" && typeof m.attrs?.href === "string") {
+      const href = safeHref(m.attrs.href);
+      if (href) out.push({ type: "link", attrs: { href } });
+    }
   }
   return out.length ? out : undefined;
 }
@@ -214,4 +217,16 @@ export function normalizeRichText(input: unknown): RichText {
     blocks.pop();
   }
   return { type: "doc", content: blocks };
+}
+
+/**
+ * Only web, email and phone links are kept (documents can be shared and
+ * opened by other people). A bare address gets https://; anything else
+ * (javascript:, data:, …) returns "" and the text stays without a link.
+ */
+export function safeHref(href: string): string {
+  const h = href.trim();
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(h)) return h;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(h)) return "";
+  return h ? `https://${h.replace(/^\/+/, "")}` : "";
 }

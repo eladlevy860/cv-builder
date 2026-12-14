@@ -1,7 +1,9 @@
 import Dexie, { liveQuery, type Table } from "dexie";
 import { migrateDocument } from "../migrations";
 import { applicationSchema, type AnyDocument, type JobApplication, type Snapshot } from "../model/schema";
-import type { StorageAdapter, Unsubscribe } from "./adapter";
+import type { DeleteOptions, StorageAdapter, SyncKind, Unsubscribe } from "./adapter";
+
+const tombKey = (kind: SyncKind, id: string) => `tomb:${kind}:${id}`;
 
 type StoredDocument = AnyDocument;
 type StoredSnapshot = Snapshot;
@@ -63,10 +65,12 @@ export class DexieStorageAdapter implements StorageAdapter {
     await this.db.documents.put(migrateDocument(doc));
   }
 
-  async deleteDocument(id: string) {
-    await this.db.transaction("rw", this.db.documents, this.db.snapshots, async () => {
+  async deleteDocument(id: string, opts: DeleteOptions = {}) {
+    await this.db.transaction("rw", this.db.documents, this.db.snapshots, this.db.settings, async () => {
+      const existed = await this.db.documents.get(id);
       await this.db.documents.delete(id);
       await this.db.snapshots.where("docId").equals(id).delete();
+      if (existed && opts.tombstone !== false) await this.db.settings.put({ key: tombKey("documents", id), value: new Date().toISOString() });
     });
   }
 
@@ -121,8 +125,21 @@ export class DexieStorageAdapter implements StorageAdapter {
     await this.db.applications.put(applicationSchema.parse(app));
   }
 
-  async deleteApplication(id: string) {
-    await this.db.applications.delete(id);
+  async deleteApplication(id: string, opts: DeleteOptions = {}) {
+    await this.db.transaction("rw", this.db.applications, this.db.settings, async () => {
+      const existed = await this.db.applications.get(id);
+      await this.db.applications.delete(id);
+      if (existed && opts.tombstone !== false) await this.db.settings.put({ key: tombKey("applications", id), value: new Date().toISOString() });
+    });
+  }
+
+  async listTombstones(kind: SyncKind) {
+    const rows = await this.db.settings.where("key").startsWith(`tomb:${kind}:`).toArray();
+    return new Map(rows.map((r) => [r.key.slice(`tomb:${kind}:`.length), String(r.value)]));
+  }
+
+  async clearTombstones(kind: SyncKind, ids: string[]) {
+    await this.db.settings.bulkDelete(ids.map((id) => tombKey(kind, id)));
   }
 
   watchApplications(cb: (apps: JobApplication[]) => void): Unsubscribe {

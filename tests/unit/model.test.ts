@@ -146,3 +146,21 @@ describe("normalizeRichText", () => {
     });
   });
 });
+
+describe("links in rich text", () => {
+  it("keeps web, email and phone links and drops script links", async () => {
+    const { normalizeRichText, safeHref } = await import("@/core/model/richtext");
+    expect(safeHref("https://example.com")).toBe("https://example.com");
+    expect(safeHref("mailto:a@b.co")).toBe("mailto:a@b.co");
+    expect(safeHref("github.com/x")).toBe("https://github.com/x");
+    expect(safeHref("javascript:alert(1)")).toBe("");
+    expect(safeHref(" JavaScript:alert(1)")).toBe("");
+    expect(safeHref("data:text/html,<b>x</b>")).toBe("");
+    const rt = normalizeRichText({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "click", marks: [{ type: "link", attrs: { href: "javascript:alert(1)" } }, { type: "bold" }] }] }],
+    });
+    expect(JSON.stringify(rt)).not.toContain("javascript");
+    expect(rt.content[0]).toMatchObject({ content: [{ text: "click", marks: [{ type: "bold" }] }] });
+  });
+});

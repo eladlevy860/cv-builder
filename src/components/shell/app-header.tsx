@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { FileTextIcon } from "lucide-react";
+import { AccountMenu } from "@/features/cloud/account-menu";
 import { LocaleSwitcher } from "./locale-switcher";
 import { NavLinks } from "./nav-links";
 import { ThemeToggle } from "./theme-toggle";
@@ -18,6 +19,7 @@ export async function AppHeader() {
         </Link>
         <NavLinks />
         <div className="ms-auto flex items-center gap-1">
+          <AccountMenu />
           <LocaleSwitcher />
           <ThemeToggle />
         </div>

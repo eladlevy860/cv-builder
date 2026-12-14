@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -12,6 +13,7 @@ import {
   FileJsonIcon,
   FileTextIcon,
   FileTypeIcon,
+  Link2Icon,
   LanguagesIcon,
   LayoutTemplateIcon,
   LoaderIcon,
@@ -25,6 +27,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -34,6 +37,8 @@ import { editorActions, useEditorStore, type DocumentStore } from "./store";
 import { HistoryDialog } from "./history-dialog";
 import { otherLanguage } from "@/core/model/operations";
 import { useExport } from "@/features/export/use-export";
+import { ShareDialog } from "@/features/cloud/share-dialog";
+import { useCloud } from "@/features/cloud/cloud-provider";
 
 export function SaveStatus({ store = useEditorStore as unknown as DocumentStore }: { store?: DocumentStore }) {
   const t = useTranslations("editor.status");
@@ -80,6 +85,9 @@ export function EditorTopbar({
   const canRedo = useEditorStore((s) => s.future.length > 0);
   const docLanguage = useEditorStore((s) => s.doc!.language);
   const tc = useTranslations("common");
+  const cloud = useCloud();
+  const [shareOpen, setShareOpen] = useState(false);
+  const docId = useEditorStore((s) => s.doc!.id);
   const router = useRouter();
   const target = otherLanguage(docLanguage);
   const targetName = target === "he" ? tc("hebrew") : tc("english");
@@ -167,6 +175,15 @@ export function EditorTopbar({
               <span className="flex-1">{t("print")}</span>
               <span className="text-xs text-muted-foreground">Ctrl+P</span>
             </DropdownMenuItem>
+            {cloud.configured && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void flush().then(() => setShareOpen(true))} data-testid="editor-share">
+                  <Link2Icon />
+                  {tc("shareLink")}
+                </DropdownMenuItem>
+              </>
+            )}
             <DropdownMenuItem onSelect={() => void docActions.downloadJson(useEditorStore.getState().doc!)}>
               <FileJsonIcon />
               {t("downloadJson")}
@@ -174,6 +191,7 @@ export function EditorTopbar({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      {cloud.configured && <ShareDialog documentId={docId} title={title} open={shareOpen} onOpenChange={setShareOpen} />}
     </div>
   );
 }

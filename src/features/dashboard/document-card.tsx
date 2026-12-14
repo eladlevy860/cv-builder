@@ -12,6 +12,7 @@ import {
   FileTextIcon,
   FileTypeIcon,
   LanguagesIcon,
+  Link2Icon,
   MailPlusIcon,
   PencilIcon,
   PrinterIcon,
@@ -41,6 +42,8 @@ import { DeleteDialog } from "./delete-dialog";
 import { CvThumbnail } from "@/features/thumbnail/cv-thumbnail";
 import { useRouter } from "next/navigation";
 import { createLetterFor } from "./new-letter-dialog";
+import { ShareDialog } from "@/features/cloud/share-dialog";
+import { useCloud } from "@/features/cloud/cloud-provider";
 import { RenameDialog } from "./rename-dialog";
 
 export function DocumentCard({ doc, linkedCv }: { doc: AnyDocument; linkedCv?: CvDocument | null }) {
@@ -50,6 +53,8 @@ export function DocumentCard({ doc, linkedCv }: { doc: AnyDocument; linkedCv?: C
   const exporter = useExport();
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const cloud = useCloud();
   const meta = getTemplateMeta(doc.templateId);
   const href = `/editor/${doc.id}`;
   const title = doc.title || t("card.untitled");
@@ -142,6 +147,12 @@ export function DocumentCard({ doc, linkedCv }: { doc: AnyDocument; linkedCv?: C
                 </Link>
               </DropdownMenuItem>
             )}
+            {cloud.configured && (
+              <DropdownMenuItem onSelect={() => setShareOpen(true)} data-testid="share-link">
+                <Link2Icon />
+                {t("card.share")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => setRenameOpen(true)}>
               <PencilIcon />
               {t("card.rename")}
@@ -184,6 +195,7 @@ export function DocumentCard({ doc, linkedCv }: { doc: AnyDocument; linkedCv?: C
         initial={doc.title}
         onSubmit={(v) => run(() => docActions.rename(doc, v), t("card.renamed"))}
       />
+      {cloud.configured && <ShareDialog documentId={doc.id} title={title} open={shareOpen} onOpenChange={setShareOpen} />}
       <DeleteDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}

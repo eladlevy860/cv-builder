@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -31,6 +31,8 @@ import { PagedDocument } from "@/templates/paginator";
 import { PAGE_SIZES } from "@/templates/theme-vars";
 import { docActions } from "@/features/dashboard/actions";
 import { useExport } from "@/features/export/use-export";
+import { ShareDialog } from "@/features/cloud/share-dialog";
+import { useCloud } from "@/features/cloud/cloud-provider";
 import { DocLangContext, TextField } from "@/features/editor/form/fields";
 import { RichTextEditor } from "@/features/editor/form/rich-text-editor";
 import { HistoryDialog } from "@/features/editor/history-dialog";
@@ -256,6 +258,8 @@ export function LetterEditor() {
   const tl = useTranslations("letter");
   const tc = useTranslations("common");
   const doc = useLetterStore((s) => s.doc!);
+  const cloud = useCloud();
+  const [shareOpen, setShareOpen] = useState(false);
   const canUndo = useLetterStore((s) => s.past.length > 0);
   const canRedo = useLetterStore((s) => s.future.length > 0);
   const flush = useAutosave(store);
@@ -341,7 +345,16 @@ export function LetterEditor() {
                   <span className="flex-1">{t("print")}</span>
                   <span className="text-xs text-muted-foreground">Ctrl+P</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => void docActions.downloadJson(useLetterStore.getState().doc!)}>
+                {cloud.configured && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void flush().then(() => setShareOpen(true))} data-testid="editor-share">
+                  <Link2Icon />
+                  {tc("shareLink")}
+                </DropdownMenuItem>
+              </>
+            )}
+            <DropdownMenuItem onSelect={() => void docActions.downloadJson(useLetterStore.getState().doc!)}>
                   <FileJsonIcon />
                   {t("downloadJson")}
                 </DropdownMenuItem>
@@ -371,6 +384,7 @@ export function LetterEditor() {
           </section>
         </div>
       </div>
+      {cloud.configured && <ShareDialog documentId={doc.id} title={doc.title} open={shareOpen} onOpenChange={setShareOpen} />}
     </DocLangContext.Provider>
   );
 }

@@ -43,12 +43,13 @@ export function moveApplication(apps: JobApplication[], id: string, stage: Appli
   const target = columns[stage];
   const at = Math.max(0, Math.min(index, target.length));
   const ts = nowIso();
-  target.splice(at, 0, { ...moving, stage, updatedAt: moving.stage !== stage ? ts : moving.updatedAt });
+  target.splice(at, 0, { ...moving, stage });
   const changed: JobApplication[] = [];
   for (const s of new Set<ApplicationStage>([moving.stage, stage])) {
     columns[s].forEach((a, i) => {
       const before = apps.find((x) => x.id === a.id)!;
-      if (before.order !== i || before.stage !== a.stage) changed.push({ ...a, order: i });
+      // Every change gets a new timestamp, so sync carries the new order to other devices.
+      if (before.order !== i || before.stage !== a.stage) changed.push({ ...a, order: i, updatedAt: ts });
     });
   }
   return changed;

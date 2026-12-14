@@ -1,14 +1,15 @@
 # CV Builder (Hebrew / English)
 
-A local-first web app for writing CVs and cover letters in **Hebrew (RTL)** and **English (LTR)**. Right-to-left support is built in from the start, not added afterwards. All data stays in your browser (IndexedDB). You can back everything up to JSON and restore it.
+A local-first web app for writing CVs and cover letters in **Hebrew (RTL)** and **English (LTR)**. Right-to-left support is built in from the start, not added afterwards. Data lives in your browser (IndexedDB), with JSON backup and restore. Optional accounts (Supabase, free tier) add sync between devices and share links; see [DEPLOY.md](DEPLOY.md) to publish it for free.
 
-> **Status: Phase 6 (Cover letters and job tracker) done.**
+> **Status: Phase 8 (Import, accounts and sharing) done.** Phase 7 (AI assistant) is on hold.
 > - **Phase 1:** the app shell in Hebrew and English with RTL mirroring, data model and migrations, Dexie storage, the dashboard, and JSON backup/import.
 > - **Phase 2:** the split-screen editor, every section type including Military Service, drag-and-drop, autosave, undo/redo, version history, a paginated live preview, and three templates.
 > - **Phase 3:** PDF via headless Chromium, a "Print / Save as PDF" fallback, Word export with right-to-left Hebrew paragraphs, and the bidi test strings checked in the preview, the PDF and the DOCX.
 > - **Phase 4:** all ten templates, a design panel, a template drawer showing your own CV in every template, real thumbnails on the dashboard, and page-length warnings with "fit on fewer pages".
 > - **Phase 5:** writing help per section (tips, bilingual action words, example bullets that insert), live length hints, a completeness score with links to each issue, an ATS plain-text view, Hebrew-aware job-ad keyword matching, and "copy in the other language" from the editor.
 > - **Phase 6:** cover letters that use a linked CV's template, design and header (with PDF, print and Word export), and a kanban job tracker.
+> - **Phase 8:** import a CV from PDF or Word (in the browser), optional accounts with sync between devices, and public share links. Free deployment guide: [DEPLOY.md](DEPLOY.md).
 
 ## Requirements
 
@@ -55,7 +56,8 @@ npm run start        # http://localhost:3000
 | `npm run typecheck` | Generates Next route types, then `tsc --noEmit` (strict) |
 | `npm run lint` | ESLint |
 | `npm test` | Unit tests (Vitest): model, migrations, storage, import/export, dates, phone and bidi helpers, message parity |
-| `npm run test:e2e` | Builds, then runs the Playwright end-to-end and visual snapshot tests against `next start` on port 3100 |
+| `npm run test:e2e` | Builds, then runs the Playwright end-to-end and visual snapshot tests. Starts three servers: the app on port 3100 (local only), a Supabase stand-in on 54399 (`tests/e2e/mock-supabase.mjs`) and the app with accounts on 3101 |
+| `npm run test:db` | Runs `supabase/schema.sql` on a throwaway local PostgreSQL and checks the Row Level Security rules (needs PostgreSQL 14+ installed) |
 | `npm run check` | typecheck + lint + unit tests |
 
 ### Playwright and Chromium
@@ -127,6 +129,8 @@ src/
     ats/                    plain-text extraction, Hebrew-aware job-ad keyword matching
     letter/                 cover letters: linking to a CV, dates, the parts shared by page and Word
     tracker/                job applications: create, group by stage, move between columns
+    import/                 CV import: PDF line rebuilding, Word text, the CV text parser
+    sync/                   cloud sync: planning (plan.ts) and the sync pass (engine.ts)
   templates/
     meta.ts                 metadata for all 10 templates
     registry.ts             the ten template definitions
@@ -144,12 +148,18 @@ src/
   features/thumbnail/       real first-page thumbnails (dashboard, drawer, create dialog, landing)
   features/letter/          cover letter editor
   features/tracker/         job tracker (kanban)
+  features/import/          PDF/Word import (text extraction in the browser, review dialog)
+  features/cloud/           accounts, sync scheduling, share dialog, Supabase remote store
+  features/share/           public share page
+  lib/cloud*.ts             Supabase settings (read at request time) and client
+supabase/schema.sql         database tables and Row Level Security (run once in Supabase)
   components/ui/            shadcn/ui components
   components/shell/         header, locale switcher, theme toggle, providers
   i18n/                     next-intl config (cookie-based locale)
   messages/{he,en}.json     UI strings
 tests/unit/                 Vitest
-tests/e2e/                  Playwright
+tests/e2e/                  Playwright (+ mock-supabase.mjs, the Supabase stand-in)
+tests/db/                   Row Level Security tests for supabase/schema.sql
 ```
 
 ## Data model
@@ -231,6 +241,25 @@ The Job tracker tab is a kanban board with five columns: saved, applied, intervi
 - In Hebrew the columns run right to left, starting with "saved".
 - Deleting a card can be undone from the toast. Applications are stored with the documents and included in the full backup.
 
+## Import from PDF or Word
+
+**From PDF / Word** on the dashboard (or **Import** in the New CV dialog) reads a `.pdf` or `.docx` CV entirely in the browser and shows what it recognized before creating the CV.
+
+- **PDF** (`src/core/import/pdf-lines.ts`): pdf.js gives positioned text pieces. Rows are rebuilt by baseline; gaps become spaces or field separators; rows with Hebrew are put back into logical order (runs of English and numbers keep their order, list separators like "·" split them); two-column pages are detected by a shared vertical gutter and read column by column.
+- **Word** (`docx-lines.ts`): paragraphs, list items and tabs from `word/document.xml`.
+- **Parser** (`parse-cv.ts`): section headings from a list of common Hebrew and English titles; contact details found anywhere; items start at a date range (numeric, month names in both languages, "היום"/"Present"); bullets, meta lines (GPA, rank, link), skill groups and languages. Anything it can't place goes to a section to check, so nothing is lost. Scanned (image-only) PDFs have no text and are explained as such.
+- Our own exports round-trip in both languages (unit and e2e tests). Template PDFs contain a real (transparent) "•" for each bullet, which also helps ATS systems.
+
+## Accounts, sync and share links (optional)
+
+Turned on by two settings, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, read on the server at request time (no rebuild needed). Without them the app is fully local and shows no account UI. Setup: [DEPLOY.md](DEPLOY.md).
+
+- **Local-first stays.** The browser copy is what the app works with; sync merges it with the account (`src/core/sync`). The newer change wins per document or application. Deletions travel as tombstones. When both sides changed the same document since the last sync, the losing version is saved in that document's version history. Sync runs on sign-in, a few seconds after changes, on focus, when back online, every two minutes, and from **Sync now**.
+- **Signing in on a device that already has documents** uploads them (a merge, nothing is replaced). **Sign out and remove from this browser** is there for shared computers.
+- **Share links**: a random 128-bit token per document; anyone with the link sees a read-only copy at `/share/<token>` (not indexed by search engines) and can download or print it. The copy follows edits on each sync; **Stop sharing** deletes it.
+- **Security** (`supabase/schema.sql`): Row Level Security limits every table to the signed-in user's rows; visitors have no table access; a shared document is readable only through `get_share(token)` with its exact token, so shares can't be listed. `npm run test:db` runs these rules on a real PostgreSQL and tries to break them.
+- **Tests**: the sync engine is unit-tested with two simulated devices and an in-memory cloud; the UI is tested end to end against a Supabase stand-in (sign-up, two devices, sharing, sign-out).
+
 ## Templates and pagination
 
 A template is a `TemplateDefinition` (`src/templates/types.ts`):
@@ -305,6 +334,8 @@ The Hebrew sample CV contains every string in `BIDI_FIXTURE_STRINGS`, and the te
 Generated files are kept for inspection in `test-output/` (`e2e-exports/*.pdf|docx` and `docx/sample-*.docx`).
 
 ## Deploying
+
+**Free, with accounts and share links: see [DEPLOY.md](DEPLOY.md)** (Supabase + Vercel). On Vercel the server-side PDF is not available, and the app falls back to the browser's Save as PDF automatically. For one-click server PDFs, use Docker:
 
 - **Docker on a VPS, Fly.io, Render or Railway (recommended).** The included `Dockerfile` is based on `mcr.microsoft.com/playwright:v1.63.0-noble`, which includes Chromium and its system libraries, and sets `LANG=C.UTF-8` and `PDF_RENDER_ORIGIN`. It hasn't been built yet: the development sandbox has no Docker daemon.
   ```bash

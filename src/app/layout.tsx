@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Providers } from "@/components/shell/providers";
 import { localeDir } from "@/i18n/config";
+import { readCloudConfig } from "@/lib/cloud-config";
 import "./fonts";
 import "./globals.css";
 import "@/templates/styles.css";
@@ -19,7 +20,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale} dir={dir} className="h-full" suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
-          <Providers dir={dir}>{children}</Providers>
+          <Providers dir={dir} cloud={readCloudConfig()}>
+            {children}
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

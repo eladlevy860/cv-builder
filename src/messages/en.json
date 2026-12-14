@@ -33,7 +33,8 @@
     "ats": "ATS-friendly",
     "oneColumn": "1 column",
     "twoColumns": "2 columns",
-    "photo": "Photo"
+    "photo": "Photo",
+    "shareLink": "Share link…"
   },
   "landing": {
     "title": "CVs that look right in Hebrew and English",
@@ -92,7 +93,8 @@
     "untitled": "Untitled",
     "writeLetter": "Write a cover letter",
     "openLinkedCv": "Open the linked CV",
-    "forCv": "For <bdi>{title}</bdi>"
+    "forCv": "For <bdi>{title}</bdi>",
+    "share": "Share link…"
   },
   "rename": {
     "title": "Rename document",
@@ -662,5 +664,73 @@
     "unsupported": "Choose a PDF or Word (.docx) file. Older .doc files: save them as .docx first.",
     "noText": "No text was found. The file may be a scanned image; this import reads text, not pictures.",
     "failed": "Could not read the file: {message}"
+  },
+  "account": {
+    "signIn": "Sign in",
+    "signedIn": "Signed in. Your documents are syncing.",
+    "accountCreated": "Account created. Your documents are syncing.",
+    "why": "An account keeps your CVs, letters and job tracker in sync between your devices, and lets you share a CV by link. Without one, everything stays in this browser.",
+    "title": {
+      "signIn": "Sign in",
+      "signUp": "Create an account",
+      "reset": "Reset your password"
+    },
+    "tab": {
+      "signIn": "Sign in",
+      "signUp": "Create account"
+    },
+    "submit": {
+      "signIn": "Sign in",
+      "signUp": "Create account",
+      "reset": "Send reset link"
+    },
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "forgot": "Forgot your password?",
+    "backToSignIn": "Back to sign in",
+    "checkEmail": "Almost done: open the link we sent to {email} to confirm your account, then sign in.",
+    "resetSent": "If {email} has an account, a reset link is on its way.",
+    "wrongPassword": "Wrong email or password.",
+    "rateLimited": "Too many attempts or emails. Wait a few minutes and try again.",
+    "privacy": "Your documents are stored in this app's database and only you can read them, unless you share a link.",
+    "menu": "Account: {email}",
+    "syncNow": "Sync now",
+    "signOut": "Sign out",
+    "signOutClear": "Sign out and remove from this browser",
+    "signOutClearHint": "For a shared computer. Your documents stay in your account.",
+    "justNow": "just now",
+    "status": {
+      "syncing": "Syncing…",
+      "error": "Sync failed. Your work is safe in this browser.",
+      "offline": "Offline: will sync when you're back online.",
+      "synced": "Synced {when}",
+      "idle": "Ready to sync"
+    },
+    "newPasswordTitle": "Choose a new password",
+    "passwordChanged": "Password changed",
+    "savePassword": "Save password"
+  },
+  "share": {
+    "title": "Share link",
+    "loading": "Loading…",
+    "link": "Share link",
+    "notConfigured": "Sharing needs the online version of the app (with accounts).",
+    "signInFirst": "Sign in to share a CV by link. The link opens a read-only copy anyone can view and download.",
+    "signIn": "Sign in",
+    "explain": "Create a link that anyone can open to view this document and download it as PDF. No account is needed to open it.",
+    "privacyHint": "Anyone with the link can see everything in the document, including your phone and email. Share it only with people you trust, and stop sharing when you're done.",
+    "liveHint": "The link shows your latest version: edits appear after the next sync.",
+    "create": "Create link",
+    "created": "Link created",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "open": "Open",
+    "stop": "Stop sharing",
+    "stopped": "The link no longer works",
+    "missingTitle": "This link doesn't work",
+    "missingBody": "The owner may have stopped sharing it, or the link is incomplete.",
+    "download": "Download PDF",
+    "print": "Print"
   }
 }
