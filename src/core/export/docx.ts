@@ -47,6 +47,8 @@ type Ctx = {
   /** Space before a section heading, in twips. */
   gap: number;
   contentWidth: number;
+  /** Width of the date column (twips) when dates sit at the inline start; 0 when they end the title line. */
+  dateCol: number;
   listInstance: number;
 };
 
@@ -74,6 +76,18 @@ export const DENSITY_TWO_COLUMNS = 0.9;
 
 function wordLineSpacing(cssLineHeight: number, density: number): number {
   return Math.round(240 * (cssLineHeight / 1.15) * density);
+}
+
+const BULLET_INDENT = { start: 360, hanging: 260 };
+
+/**
+ * Date column width in Word (twips): the template's column plus the gap.
+ * Word cannot wrap a date inside a tab column the way the page does, so
+ * formats with month names get a column wide enough for one line.
+ */
+export function wordDateColumn(doc: CvDocument): number {
+  const em = { YYYY: 5.3, "MM/YYYY": 8.1, "MMM YYYY": 10.5, "MMMM YYYY": 12.5 }[doc.theme.dateFormat];
+  return Math.round((em + 1.5) * doc.theme.baseFontSize * 20);
 }
 
 const LRM = "\u200E";
@@ -184,11 +198,17 @@ function inlineChildren(ctx: Ctx, nodes: RTInline[] | undefined): ParagraphChild
   return out;
 }
 
-function richText(ctx: Ctx, rt: RichText, paragraphAfter = 0): Paragraph[] {
+/** `indent`: extra start indent in twips (entries beside a date column). */
+function richText(ctx: Ctx, rt: RichText, paragraphAfter = 0, indent = 0): Paragraph[] {
   const out: Paragraph[] = [];
   for (const block of rt.content) {
     if (block.type === "paragraph") {
-      out.push(para(ctx, inlineChildren(ctx, block.content), paragraphAfter ? { spacing: { after: paragraphAfter } } : {}));
+      out.push(
+        para(ctx, inlineChildren(ctx, block.content), {
+          ...(paragraphAfter ? { spacing: { after: paragraphAfter } } : {}),
+          ...(indent ? { indent: { start: indent } } : {}),
+        }),
+      );
       continue;
     }
     const ordered = block.type === "orderedList";
@@ -198,7 +218,7 @@ function richText(ctx: Ctx, rt: RichText, paragraphAfter = 0): Paragraph[] {
         out.push(
           para(ctx, inlineChildren(ctx, p.content), {
             numbering: i === 0 ? { reference: ordered ? NUMBERS : BULLETS, level: 0, instance } : undefined,
-            indent: i === 0 ? undefined : { start: 360 },
+            indent: i === 0 ? (indent ? { start: indent + BULLET_INDENT.start, hanging: BULLET_INDENT.hanging } : undefined) : { start: indent + 360 },
             spacing: { after: 0 },
           }),
         );
@@ -221,17 +241,30 @@ function entryParagraphs(ctx: Ctx, e: Entry): Paragraph[] {
   const head: ParagraphChild[] = [...field(ctx, e.title, { bold: true })];
   if (e.subtitle) head.push(...runs(ctx, e.title ? ", " : ""), ...field(ctx, e.subtitle));
   if (e.location) head.push(...runs(ctx, " · ", { color: "6B7280" }), ...field(ctx, e.location, { color: "6B7280" }));
-  if (e.date) {
-    head.push(new TextRun({ text: "\t" }));
-    head.push(...(e.numericDate ? [ltrRun(ctx, e.date.text, { color: "4B5563" })] : runs(ctx, e.date.text, { color: "4B5563" })));
+  const dateRuns = (opts: Omit<IRunOptions, "text">) =>
+    e.date ? (e.numericDate ? [ltrRun(ctx, e.date.text, opts)] : runs(ctx, e.date.text, opts)) : [];
+  const col = ctx.dateCol;
+  if (col) {
+    // Israeli layout: "date <tab> title…" with a hanging indent, so every line of the entry
+    // lines up beside the date column at the inline start (right in Hebrew).
+    out.push(
+      para(ctx, [...dateRuns({ color: "374151" }), new TextRun({ text: "\t" }), ...head], {
+        keepNext: true,
+        spacing: { before: Math.round(ctx.gap * 0.5), after: 0 },
+        indent: { start: col, hanging: col },
+        tabStops: [{ type: TabStopType.START, position: col }],
+      }),
+    );
+  } else {
+    if (e.date) head.push(new TextRun({ text: "\t" }), ...dateRuns({ color: "4B5563" }));
+    out.push(
+      para(ctx, head, {
+        keepNext: true,
+        spacing: { before: Math.round(ctx.gap * 0.5), after: 0 },
+        tabStops: [{ type: TabStopType.END, position: ctx.contentWidth }],
+      }),
+    );
   }
-  out.push(
-    para(ctx, head, {
-      keepNext: true,
-      spacing: { before: Math.round(ctx.gap * 0.5), after: 0 },
-      tabStops: [{ type: TabStopType.END, position: ctx.contentWidth }],
-    }),
-  );
   if (e.meta.length) {
     const children: ParagraphChild[] = [];
     e.meta.forEach((m, i) => {
@@ -239,9 +272,9 @@ function entryParagraphs(ctx: Ctx, e: Entry): Paragraph[] {
       if (m.label) children.push(...runs(ctx, `${m.label}: `, { color: "6B7280" }));
       children.push(...(m.kind === "link" ? [link(ctx, m.value)] : field(ctx, m.value)));
     });
-    out.push(para(ctx, children, { keepNext: !!e.description }));
+    out.push(para(ctx, children, { keepNext: !!e.description, ...(col ? { indent: { start: col } } : {}) }));
   }
-  if (e.description) out.push(...richText(ctx, e.description));
+  if (e.description) out.push(...richText(ctx, e.description, 0, col));
   return out;
 }
 
@@ -373,13 +406,14 @@ export function buildDocx(input: CvDocument | CoverLetterDocument, today?: Date)
     size: Math.round(doc.theme.baseFontSize * 2),
     gap: Math.round(ptToTwip(mmToPt(doc.theme.sectionSpacing)) * 0.85 * density),
     contentWidth: convertMillimetersToTwip(page.w) - 2 * margin,
+    dateCol: doc.theme.datePosition === "start" ? wordDateColumn(doc) : 0,
     listInstance: 0,
   };
   const children = [
     ...headerParagraphs(ctx),
     ...(letter ? letterParagraphs(ctx, letter, today) : renderableSections(doc).flatMap((s) => sectionParagraphs(ctx, s))),
   ];
-  const bulletIndent = { start: 360, hanging: 260 };
+  const bulletIndent = BULLET_INDENT;
   return new Document({
     creator: doc.basics.name || "CV Builder",
     title: doc.title,

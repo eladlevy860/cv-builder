@@ -10,7 +10,7 @@ what is done, and the decisions and pitfalls that are not obvious from the code.
 A polished, **local-first** web app for writing CVs and cover letters in **Hebrew (RTL)
 and English (LTR)**, comparable to Resume.io / Zety / Reactive Resume, with first-class
 right-to-left support (mixed Hebrew + English tool names, emails, phones and dates must
-always stay in the right order). Ten templates, live paginated A4 preview, PDF / print /
+always stay in the right order). Sixteen templates, live paginated A4 preview, PDF / print /
 Word export, writing help and ATS tools, cover letters, a job tracker, import from PDF/Word,
 and optional accounts (Supabase) for sync between devices and public share links.
 Released as **v1.0.0** (see CHANGELOG.md). Repo: `eladlevy860/cv-builder` (public).
@@ -45,6 +45,7 @@ Released as **v1.0.0** (see CHANGELOG.md). Repo: `eladlevy860/cv-builder` (publi
 | 6 | Cover letters (linked to a CV's design/header), job tracker kanban | done |
 | 7 | **AI assistant — ON HOLD** by the owner's choice | not started |
 | 8 | Import from PDF/Word, optional accounts + sync (Supabase free tier), public share links, free deployment guide | done |
+| 9 | Hebrew-first polish: Israeli section titles and order, date column at the start (`theme.datePosition`, schema v2), 6 new templates (16 total), dashboard card fix | done (unreleased) |
 
 **Not done yet:** the app is not deployed. `DEPLOY.md` is the step-by-step guide
 (Supabase + Vercel, free); the owner does those steps with their own accounts.
@@ -98,7 +99,7 @@ src/core/            framework-free logic, unit-tested
   sync/              plan.ts (pure sync planning), engine.ts (sync pass, shares)
   storage/           StorageAdapter interface + Dexie implementation (tombstones for sync)
   samples/           sample CVs; the Hebrew one is the BIDI FIXTURE (BIDI_FIXTURE_STRINGS)
-src/templates/       10 templates: meta.ts, registry.ts, <id>/index.tsx + styles.css, base.css,
+src/templates/       16 templates: meta.ts, registry.ts, <id>/index.tsx + styles.css, base.css,
                      primitives/ (text.tsx = ALL bidi handling, parts.tsx, build.tsx, two-column.tsx),
                      paginator.tsx (PagedDocument), letter.tsx, apply.ts, fit.ts, theme-vars.ts
 src/features/        editor (store, form, design, preview, writing, review, ats), letter, dashboard,
@@ -123,7 +124,14 @@ tests/unit, tests/e2e (+ mock-supabase.mjs, pdf-text.ts, visual snapshots), test
 - CSS uses **logical properties only** (no left/right); bullets are drawn at
   `inset-inline-start`. Bullets contain a **transparent "•" character** (visible dot is a
   background) so PDFs have real bullets for ATS systems and import — keep it.
-- No italics for Hebrew text (only `[lang="en"]`).
+- No italics and no letter-spacing for Hebrew text (only `[lang="en"]`).
+- Dates: `theme.datePosition` — `"start"` is a date column at the inline start (right in Hebrew; the
+  Israeli convention, default for Hebrew), `"end"` is at the end of the title line (default for
+  English). Narrow side columns and Timeline's axis force their own placement. Word export uses
+  "date<TAB>title" with a hanging indent for `"start"`.
+- Israeli defaults (owner's request): Hebrew titles "תמצית", "כישורים"; order summary → experience →
+  education → military → projects → courses → skills → languages; side columns hold only skills and
+  languages (plus "פרטים אישיים"). Old default titles are still recognised (`LEGACY_DEFAULT_TITLES`).
 - Hebrew writing content uses action nouns (תכנון, הובלת, הפחתת), not first person.
 
 **Rendering and pagination**

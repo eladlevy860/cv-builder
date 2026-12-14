@@ -416,6 +416,11 @@
     "showIcons": "Icons next to contact details",
     "dateFormat": "Date format",
     "presentLabel": "Word for an ongoing period",
+    "datePosition": "Date position",
+    "datePositionStart": "In a column on the {side}",
+    "datePositionEnd": "On the title line, on the {side}",
+    "sideRight": "right",
+    "sideLeft": "left",
     "reset": "Reset to the template's design",
     "resetDone": "Design reset to the template defaults"
   },

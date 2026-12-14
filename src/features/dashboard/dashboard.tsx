@@ -173,7 +173,7 @@ export function Dashboard() {
           ) : (
             <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-testid="doc-grid">
               {cvs.map((doc) => (
-                <li key={doc.id} className={cn("rounded-xl transition-shadow", highlight === doc.id && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>
+                <li key={doc.id} className={cn("flex rounded-xl transition-shadow", highlight === doc.id && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>
                   <DocumentCard doc={doc} />
                 </li>
               ))}
@@ -200,7 +200,7 @@ export function Dashboard() {
               </Button>
               <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-testid="letter-grid">
                 {letters.map((doc) => (
-                  <li key={doc.id}>
+                  <li key={doc.id} className="flex">
                     <DocumentCard doc={doc} linkedCv={doc.type === "coverLetter" && doc.linkedCvId ? cvById.get(doc.linkedCvId) : null} />
                   </li>
                 ))}

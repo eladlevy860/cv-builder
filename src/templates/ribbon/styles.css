@@ -1,0 +1,70 @@
+/*
+ * Ribbon: titles on ribbons that start at the page edge (inline start) and
+ * end in a swallowtail. Blocks carry the start margin themselves so the
+ * ribbons can reach the edge inside the clipped region.
+ */
+.tpl-ribbon .rb-frame {
+  padding: var(--cv-margin);
+  padding-inline-start: 0;
+}
+.tpl-ribbon .rb-header {
+  padding-inline-start: var(--cv-margin);
+  margin-block-end: var(--cv-gap);
+}
+.tpl-ribbon .rb-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+}
+.tpl-ribbon .rb-header-text {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 0.9em;
+  border-inline-start: 5px solid var(--cv-accent);
+}
+.tpl-ribbon .cv-name {
+  font-size: 2.5em;
+  color: #111827;
+}
+.tpl-ribbon .cv-headline {
+  color: var(--cv-accent);
+  font-weight: 500;
+}
+.tpl-ribbon .cv-contacts {
+  margin-block-start: 0.6em;
+}
+.tpl-ribbon .rb-photo {
+  width: 28mm;
+  height: 28mm;
+  border: 3px solid var(--cv-accent);
+}
+.tpl-ribbon .cv-region > .cv-block {
+  padding-inline-start: var(--cv-margin);
+}
+.tpl-ribbon .cv-heading {
+  width: fit-content;
+  min-width: 42%;
+  font-size: 1.15em;
+  margin-inline-start: calc(var(--cv-margin) * -1);
+  padding-block: 0.22em;
+  padding-inline: var(--cv-margin) 1.8em;
+  border-radius: 0;
+  background: var(--cv-accent);
+  color: var(--cv-on-accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.75em) 50%, 100% 100%, 0 100%);
+}
+.tpl-ribbon[dir="rtl"] .cv-heading {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.75em 50%);
+}
+.tpl-ribbon:is(.cv-hs-line, .cv-hs-plain, .cv-hs-caps) .cv-heading {
+  background: color-mix(in srgb, var(--cv-accent) 14%, white);
+  color: var(--cv-accent);
+  border: 0;
+}
+.tpl-ribbon .cv-entry-datecol .cv-date {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+.tpl-ribbon .cv-entry-title {
+  color: #111827;
+}

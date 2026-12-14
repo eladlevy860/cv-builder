@@ -1,6 +1,6 @@
 import { TEMPLATE_MAP } from "../meta";
 import { sectionBlocks, splitSections } from "../primitives/build";
-import { Contacts, NameBlock, Photo } from "../primitives/parts";
+import { contactEntries, Contacts, NameBlock, PersonalDetailsHeading, Photo } from "../primitives/parts";
 import type { Block, FrameProps, TemplateDefinition } from "../types";
 
 function Frame({ header, main, side }: FrameProps) {
@@ -34,7 +34,12 @@ export const modernSidebar: TemplateDefinition = {
         node: (
           <div className="ms-contact">
             <Photo ctx={ctx} className="ms-photo" />
-            <Contacts ctx={ctx} layout="stack" />
+            {contactEntries(ctx).length > 0 && (
+              <div>
+                <PersonalDetailsHeading ctx={ctx} />
+                <Contacts ctx={ctx} layout="stack" />
+              </div>
+            )}
           </div>
         ),
       },
@@ -42,7 +47,7 @@ export const modernSidebar: TemplateDefinition = {
     return {
       header: <NameBlock ctx={ctx} />,
       main: main.flatMap((s) => sectionBlocks(ctx, s, { subtitleInline: false })),
-      side: [...top, ...side.flatMap((s) => sectionBlocks(ctx, s, { skills: "list" }))],
+      side: [...top, ...side.flatMap((s) => sectionBlocks(ctx, s, { skills: "chips", subtitleInline: false, datePlacement: "end" }))],
     };
   },
   Frame,

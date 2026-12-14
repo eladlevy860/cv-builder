@@ -1,0 +1,88 @@
+/*
+ * Monogram: initials in a double ring, a tinted contact strip, a narrow
+ * column at the inline end separated by a hairline.
+ */
+.tpl-monogram {
+  --cv-side-w: 30%;
+}
+.tpl-monogram .mg-frame {
+  padding: var(--cv-margin);
+}
+.tpl-monogram .mg-header {
+  margin-block-end: calc(var(--cv-gap) * 1.1);
+}
+.tpl-monogram .mg-id {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+}
+.tpl-monogram .mg-mono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 19mm;
+  height: 19mm;
+  border-radius: 50%;
+  border: 2px solid var(--cv-accent);
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 4.5px color-mix(in srgb, var(--cv-accent) 40%, white);
+  font-family: var(--cv-font-heading);
+  font-size: 2.1em;
+  line-height: 1;
+  color: var(--cv-accent);
+}
+.tpl-monogram .mg-id-text {
+  min-width: 0;
+}
+.tpl-monogram .cv-name {
+  font-size: 2.4em;
+  font-weight: 400;
+  color: #111827;
+}
+.tpl-monogram .cv-headline {
+  color: var(--cv-accent);
+  font-weight: 500;
+}
+.tpl-monogram .mg-header .cv-contacts {
+  margin-block-start: 0.9em;
+  padding: 0.45em 0.9em;
+  border-radius: 0.3em;
+  background: color-mix(in srgb, var(--cv-accent) 7%, #f9fafb);
+  gap: 0.2em 1.3em;
+}
+.tpl-monogram .cv-heading {
+  font-weight: 400;
+  font-size: 1.25em;
+  color: var(--cv-accent);
+}
+.tpl-monogram.cv-hs-line .cv-heading {
+  border-block-end-color: color-mix(in srgb, var(--cv-accent) 30%, transparent);
+}
+.tpl-monogram .mg-body {
+  column-gap: 6mm;
+}
+.tpl-monogram .mg-side {
+  padding-inline-start: 6mm;
+  border-inline-start: 1px solid #e5e7eb;
+}
+.tpl-monogram .mg-side .cv-heading {
+  font-size: 1.12em;
+}
+.tpl-monogram .mg-side .cv-skills + .cv-skills,
+.tpl-monogram .mg-side .cv-item + .cv-item,
+.tpl-monogram .mg-side .cv-block:has(> .cv-item) + .cv-block > .cv-item {
+  margin-block-start: 0.55em;
+}
+.tpl-monogram .mg-side .cv-skills--chips .cv-skill {
+  background: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--cv-accent) 35%, white);
+  font-size: 0.88em;
+}
+.tpl-monogram .mg-side .cv-langs {
+  gap: 0.5em;
+}
+.tpl-monogram .mg-side .cv-entry-head {
+  flex-wrap: wrap;
+  column-gap: 0.5em;
+}

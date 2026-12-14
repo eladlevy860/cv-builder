@@ -24,6 +24,8 @@ export type TemplateMeta = {
 };
 
 const PRESETS_COOL = ["#1f4e79", "#2b6cb0", "#0f766e", "#334155", "#4c1d95", "#7c2d12", "#166534", "#9f1239"];
+const PRESETS_DARK = ["#1e293b", "#1f3a5f", "#134e4a", "#3f1d38", "#312e81", "#14532d", "#7c2d12", "#111827"];
+const PRESETS_VIVID = ["#4f46e5", "#7c3aed", "#0891b2", "#0d9488", "#db2777", "#c2410c", "#2563eb", "#9333ea"];
 const PRESETS_WARM = ["#b45309", "#9a3412", "#be123c", "#1e3a8a", "#065f46", "#3f3f46", "#6d28d9", "#0e7490"];
 
 export const TEMPLATES: TemplateMeta[] = [
@@ -36,6 +38,17 @@ export const TEMPLATES: TemplateMeta[] = [
     supportsPhoto: false,
     tags: ["ats", "formal"],
     defaultAccent: "#1f4e79",
+    accentPresets: PRESETS_COOL,
+  },
+  {
+    id: "formal",
+    name: { he: "רשמי", en: "Formal" },
+    description: { he: "המבנה המקובל בישראל: כותרת ממורכזת, פס כותרות מוצלל ועמודת תאריכים", en: "The classic Israeli layout: centered header, shaded section strips, date column" },
+    columns: 1,
+    atsFriendly: true,
+    supportsPhoto: true,
+    tags: ["ats", "formal"],
+    defaultAccent: "#1f3a5f",
     accentPresets: PRESETS_COOL,
   },
   {
@@ -105,7 +118,7 @@ export const TEMPLATES: TemplateMeta[] = [
     tags: ["technical"],
     defaultAccent: "#0e7490",
     accentPresets: PRESETS_COOL,
-    wordDensity: 0.76,
+    wordDensity: 0.8,
   },
   {
     id: "elegant",
@@ -139,6 +152,61 @@ export const TEMPLATES: TemplateMeta[] = [
     tags: ["ats", "student"],
     defaultAccent: "#166534",
     accentPresets: PRESETS_COOL,
+  },
+  {
+    id: "executive",
+    name: { he: "מנהלים", en: "Executive" },
+    description: { he: "עמודה כהה עם תמונה ופרטים, אייקונים בכותרות ופסי רמה לשפות", en: "Dark column with photo and details, heading icons, language level bars" },
+    columns: 2,
+    atsFriendly: false,
+    supportsPhoto: true,
+    tags: ["modern", "photo"],
+    defaultAccent: "#1e293b",
+    accentPresets: PRESETS_DARK,
+  },
+  {
+    id: "angle",
+    name: { he: "זווית", en: "Angle" },
+    description: { he: "כותרת צבעונית בחיתוך אלכסוני וסמנים משופעים", en: "Diagonal-cut colored header and slanted markers" },
+    columns: 1,
+    atsFriendly: false,
+    supportsPhoto: true,
+    tags: ["creative", "photo"],
+    defaultAccent: "#155e75",
+    accentPresets: PRESETS_COOL,
+  },
+  {
+    id: "monogram",
+    name: { he: "מונוגרמה", en: "Monogram" },
+    description: { he: "ראשי תיבות בעיגול כפול, פס פרטי קשר ועמודה צרה לכישורים", en: "Initials in a double ring, contact strip, narrow skills column" },
+    columns: 2,
+    atsFriendly: false,
+    supportsPhoto: false,
+    tags: ["creative"],
+    defaultAccent: "#9f1239",
+    accentPresets: PRESETS_WARM,
+  },
+  {
+    id: "ribbon",
+    name: { he: "סרט", en: "Ribbon" },
+    description: { he: "כותרות על סרטים צבעוניים שיוצאים משולי הדף", en: "Section titles on ribbons running in from the page edge" },
+    columns: 1,
+    atsFriendly: false,
+    supportsPhoto: true,
+    tags: ["creative", "photo"],
+    defaultAccent: "#0f766e",
+    accentPresets: PRESETS_COOL,
+  },
+  {
+    id: "glow",
+    name: { he: "זוהר", en: "Glow" },
+    description: { he: "כותרת בגרדיאנט, כותרות מעוגלות ועמודה צבעונית רכה", en: "Gradient header, pill titles and a soft tinted column" },
+    columns: 2,
+    atsFriendly: false,
+    supportsPhoto: true,
+    tags: ["creative", "photo"],
+    defaultAccent: "#4f46e5",
+    accentPresets: PRESETS_VIVID,
   },
 ];
 

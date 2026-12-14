@@ -73,6 +73,16 @@ describe("import: round trips of our own exports", () => {
 });
 
 describe("import: other CV layouts", () => {
+  it("a date column at the start of the line, with or without a tab", () => {
+    const { doc } = parseCvLines(["נועה לוי", "ניסיון תעסוקתי", "05/2025 – היום\tמהנדסת תכן, חברת רובוטיקה", "• תכנון מכלולים", "2019 – 2022 טכנאית, מפעל מתכת", "• אחזקה"]);
+    const exp = doc.sections.find((s) => s.type === "experience")!;
+    if (exp.type !== "experience") throw new Error();
+    expect(exp.items.map((i) => `${i.role}|${i.organization}|${i.dates.start?.year}|${i.dates.present}`)).toEqual([
+      "מהנדסת תכן|חברת רובוטיקה|2025|true",
+      "טכנאית|מפעל מתכת|2019|false",
+    ]);
+  });
+
   it("an English CV with bullets, month names, a custom section and a two-line header", () => {
     const text = [
       "Dana Levi",

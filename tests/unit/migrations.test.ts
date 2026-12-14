@@ -9,6 +9,17 @@ describe("migrations", () => {
     expect(migrateDocument(JSON.parse(JSON.stringify(doc)))).toEqual(doc);
   });
 
+  it("1 → 2: adds theme.datePosition by document language", () => {
+    for (const language of ["he", "en"] as const) {
+      const doc = JSON.parse(JSON.stringify(createCv({ language })));
+      delete doc.theme.datePosition;
+      doc.schemaVersion = 1;
+      const out = migrateDocument(doc);
+      expect(out.schemaVersion).toBe(SCHEMA_VERSION);
+      expect(out.theme.datePosition).toBe(language === "he" ? "start" : "end");
+    }
+  });
+
   it("rejects input without a schemaVersion", () => {
     const { schemaVersion: _omit, ...rest } = createCv({ language: "en" });
     void _omit;

@@ -19,7 +19,7 @@ export function duplicateDocument<T extends AnyDocument>(doc: T, uiLang: Languag
  * Clones a document into the other language: same structure, design and
  * content; section titles that were left at (or set to) a default are reset
  * so they show the default of the new language. The Hebrew-only "present"
- * label and fonts adapt to the target language when they were at defaults.
+ * label, fonts and date position adapt to the target language when they were at defaults.
  */
 export function cloneToOtherLanguage<T extends AnyDocument>(doc: T): T {
   const target = otherLanguage(doc.language);
@@ -29,6 +29,7 @@ export function cloneToOtherLanguage<T extends AnyDocument>(doc: T): T {
   const theme = { ...copy.theme };
   if (theme.fontBody === srcDefaults.fontBody) theme.fontBody = dstDefaults.fontBody;
   if (theme.fontHeading === srcDefaults.fontHeading) theme.fontHeading = dstDefaults.fontHeading;
+  if (theme.datePosition === srcDefaults.datePosition) theme.datePosition = dstDefaults.datePosition;
 
   const lang = target === "he" ? "עברית" : "English";
   const result = { ...copy, language: target, theme, title: `${doc.title} (${lang})` };

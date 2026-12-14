@@ -132,7 +132,7 @@ src/
     import/                 CV import: PDF line rebuilding, Word text, the CV text parser
     sync/                   cloud sync: planning (plan.ts) and the sync pass (engine.ts)
   templates/
-    meta.ts                 metadata for all 10 templates
+    meta.ts                 metadata for all 16 templates
     registry.ts             the ten template definitions
     types.ts                TemplateDefinition, Block, RenderContext
     primitives/             text.tsx (all bidi handling), parts.tsx, build.tsx, two-column.tsx

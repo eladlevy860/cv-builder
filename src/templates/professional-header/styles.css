@@ -2,7 +2,7 @@
 .tpl-professional-header .ph-band {
   background: var(--cv-accent);
   color: var(--cv-on-accent);
-  padding-block: calc(var(--cv-margin) * 0.85);
+  padding-block: calc(var(--cv-margin) * 0.7);
   padding-inline: var(--cv-margin);
 }
 .tpl-professional-header .ph-band-inner {
@@ -25,7 +25,7 @@
   opacity: 0.9;
 }
 .tpl-professional-header .ph-band .cv-contacts {
-  margin-block-start: 0.7em;
+  margin-block-start: 0.55em;
   opacity: 0.95;
 }
 .tpl-professional-header .ph-band .cv-photo {
@@ -43,6 +43,6 @@
 .tpl-professional-header .ph-body--rest {
   padding-block-start: var(--cv-margin);
 }
-.tpl-professional-header .cv-heading {
+.tpl-professional-header[lang="en"] .cv-heading {
   letter-spacing: 0.02em;
 }

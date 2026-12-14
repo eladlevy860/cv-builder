@@ -13,7 +13,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { formatYearMonth } from "@/core/i18n-doc/dates";
 import { BODY_FONTS, FONTS, HEADING_FONTS, type FontId } from "@/core/model/fonts";
-import { DATE_FORMATS, type Theme } from "@/core/model/schema";
+import { DATE_FORMATS, DATE_POSITIONS, type Theme } from "@/core/model/schema";
 import { resetDesign } from "@/templates/apply";
 import { getTemplateMeta } from "@/templates/meta";
 import { cn } from "@/lib/utils";
@@ -359,6 +359,25 @@ export function DesignPanel({ onChangeTemplate }: { onChangeTemplate: () => void
                 {formatYearMonth(sample, language, f)}
               </option>
             ))}
+          </NativeSelect>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="date-position">{t("datePosition")}</Label>
+          <NativeSelect
+            id="date-position"
+            value={theme.datePosition}
+            onChange={(e) => setTheme("datePosition", e.target.value as Theme["datePosition"])}
+            data-testid="date-position"
+          >
+            {DATE_POSITIONS.map((p) => {
+              const right = (p === "start") === (language === "he");
+              const side = right ? t("sideRight") : t("sideLeft");
+              return (
+                <option key={p} value={p}>
+                  {p === "start" ? t("datePositionStart", { side }) : t("datePositionEnd", { side })}
+                </option>
+              );
+            })}
           </NativeSelect>
         </div>
         {language === "he" && (

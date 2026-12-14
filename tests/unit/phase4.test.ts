@@ -8,8 +8,8 @@ import { planStats } from "@/templates/paginator";
 import { getTemplate, isTemplateImplemented } from "@/templates/registry";
 
 describe("template registry", () => {
-  it("implements all ten templates with matching metadata", () => {
-    expect(TEMPLATES).toHaveLength(10);
+  it("implements all sixteen templates with matching metadata", () => {
+    expect(TEMPLATES).toHaveLength(16);
     for (const m of TEMPLATES) {
       expect(isTemplateImplemented(m.id), m.id).toBe(true);
       const def = getTemplate(m.id);

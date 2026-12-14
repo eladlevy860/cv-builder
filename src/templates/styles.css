@@ -1,5 +1,6 @@
 @import "./base.css";
 @import "./classic/styles.css";
+@import "./formal/styles.css";
 @import "./modern-sidebar/styles.css";
 @import "./professional-header/styles.css";
 @import "./minimal/styles.css";
@@ -9,3 +10,8 @@
 @import "./elegant/styles.css";
 @import "./bold/styles.css";
 @import "./student/styles.css";
+@import "./executive/styles.css";
+@import "./angle/styles.css";
+@import "./monogram/styles.css";
+@import "./ribbon/styles.css";
+@import "./glow/styles.css";

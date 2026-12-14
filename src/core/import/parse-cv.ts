@@ -174,11 +174,16 @@ function parseHead(text: string): Head | null {
     else rest.push(s);
   }
   if (!dates) {
-    // A range at the end of the line: "Engineer, Acme, 2020 – 2023"
     const r = findRange(text);
-    if (!r || r.index + r.length < text.length - 2) return null;
+    if (!r) return null;
+    if (r.index + r.length >= text.length - 2) {
+      // A range at the end of the line: "Engineer, Acme, 2020 – 2023"
+      rest.splice(0, rest.length, text.slice(0, r.index).replace(/[,·|\-–\s]+$/, ""));
+    } else if (r.index <= 1) {
+      // A range at the start (a date column): "2020 – 2023 Engineer, Acme"
+      rest.splice(0, rest.length, text.slice(r.index + r.length).replace(/^[,·|\-–\s]+/, ""));
+    } else return null;
     dates = r.range;
-    rest.splice(0, rest.length, text.slice(0, r.index).replace(/[,·|\-–\s]+$/, ""));
   }
   const what = rest[0] ?? "";
   let location = rest.slice(1).join(", ");

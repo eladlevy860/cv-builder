@@ -13,7 +13,7 @@ export const bold: TemplateDefinition = {
   meta: TEMPLATE_MAP.bold,
   className: "tpl-bold",
   themeDefaults: { fontHeading: "rubik", headingStyle: "filled" },
-  sideTypes: ["skills", "languages", "courses", "awards", "references"],
+  sideTypes: ["skills", "languages"],
   build(ctx) {
     const { main, side } = splitSections(ctx, this.sideTypes);
     return {
@@ -27,7 +27,7 @@ export const bold: TemplateDefinition = {
         </div>
       ),
       main: blocksFor(ctx, main, { subtitleInline: false }),
-      side: blocksFor(ctx, side, { subtitleInline: false, skills: "list" }),
+      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "end" }),
     };
   },
   Frame,

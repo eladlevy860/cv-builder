@@ -1,0 +1,59 @@
+/*
+ * Formal: centered header, a single contact line with bar separators, section
+ * titles on a shaded strip with an accent edge. ATS-friendly.
+ */
+.tpl-formal .fm-frame {
+  padding: var(--cv-margin);
+}
+.tpl-formal .fm-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-block-end: 0.75em;
+  margin-block-end: calc(var(--cv-gap) * 0.9);
+  border-block-end: 1px solid #d1d5db;
+}
+.tpl-formal .fm-photo {
+  width: 25mm;
+  height: 25mm;
+  margin-block-end: 0.7em;
+}
+.tpl-formal .cv-name {
+  font-size: 2.35em;
+  font-weight: 800;
+  color: #111827;
+}
+.tpl-formal .cv-headline {
+  color: var(--cv-accent);
+  font-weight: 600;
+  font-size: 1.12em;
+}
+.tpl-formal .cv-contacts {
+  justify-content: center;
+  margin-block-start: 0.55em;
+  column-gap: 0;
+}
+.tpl-formal .cv-contact + .cv-contact::before {
+  content: "|";
+  color: #9ca3af;
+  margin-inline: 0.65em 0.25em;
+}
+.tpl-formal .cv-heading {
+  font-size: 1.12em;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--cv-accent) 85%, black);
+}
+.tpl-formal.cv-hs-filled .cv-heading {
+  background: color-mix(in srgb, var(--cv-accent) 9%, #f3f4f6);
+  border-inline-start: 3px solid var(--cv-accent);
+  border-radius: 0;
+  padding: 0.16em 0.6em;
+}
+.tpl-formal .cv-entry-title {
+  font-weight: 700;
+}
+.tpl-formal .cv-entry-datecol .cv-date {
+  font-weight: 600;
+  color: #1f2937;
+}

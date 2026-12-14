@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **Six new templates** (16 in total): **Formal** (the common Israeli layout: centered header, one contact line with bars, shaded section strips), **Executive** (dark side column with photo, name and details, round section icons, language level bars), **Angle** (diagonal-cut colored header), **Monogram** (initials in a double ring, contact strip, narrow skills column), **Ribbon** (section titles on ribbons running in from the page edge) and **Glow** (gradient header, pill titles, soft tinted column).
+- **Date position** in the design panel: a date column at the start of each entry (right in Hebrew — the Israeli convention and the new default for Hebrew CVs) or at the end of the title line (the English default). Word export follows it (date, tab, and a hanging indent so the entry lines up beside the date).
+
+### Changed
+- Hebrew section titles follow Israeli CV builders: "תמצית" (was "תמצית מקצועית"), "כישורים" (was "כישורים ויישומי מחשב"), "מידע נוסף" for an extra section. Titles you typed yourself are kept.
+- Side columns hold only skills and languages by default (courses, awards and references moved to the main column); sidebars start with a "פרטים אישיים" / "Personal Details" heading; sidebar skills are shown as tags.
+- Sample CVs: more natural Hebrew wording; courses come before skills and languages.
+- Template polish: no letter-spacing on Hebrew headings (spaced Hebrew letters read badly), number-only runs such as "(2023–2025)" never break across lines, tighter skill rows, a more compact Professional Header.
+- Document schema version 2 (adds `theme.datePosition`); older documents, backups and synced copies are upgraded automatically (Hebrew → date column, English → end of line).
+
+### Fixed
+- Dashboard cards in a row have the same height (a long template name no longer wraps and makes one card taller), and the card no longer nests links (a warning in development).
+- Import reads a date at the start of a line ("2019 – 2022 Engineer, Acme"), as produced by the new date column.
+
 ### Planned
 - Optional AI assistant (Phase 7, on hold): each user's own Anthropic API key, sent directly from the browser; suggestions shown as accept/reject changes.
 

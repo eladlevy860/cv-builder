@@ -7,18 +7,18 @@ import type { ExtraField } from "../model/schema";
  */
 export const DEFAULT_SECTION_TITLES: Record<Language, Record<SectionType, string>> = {
   he: {
-    summary: "תמצית מקצועית",
+    summary: "תמצית",
     experience: "ניסיון תעסוקתי",
     education: "השכלה",
     military: "שירות צבאי",
     projects: "פרויקטים",
-    skills: "כישורים ויישומי מחשב",
+    skills: "כישורים",
     languages: "שפות",
     courses: "קורסים והסמכות",
     awards: "פרסים והצטיינויות",
     volunteering: "התנדבות",
     references: "ממליצים",
-    custom: "מקטע נוסף",
+    custom: "מידע נוסף",
   },
   en: {
     summary: "Professional Summary",
@@ -71,9 +71,16 @@ export function sectionTitle(
   return custom ? custom : DEFAULT_SECTION_TITLES[language][section.type];
 }
 
-/** True when `title` equals the default title in either language. */
+/** Default titles of earlier versions, still recognised as defaults. */
+const LEGACY_DEFAULT_TITLES: Partial<Record<SectionType, string[]>> = {
+  summary: ["תמצית מקצועית"],
+  skills: ["כישורים ויישומי מחשב"],
+  custom: ["מקטע נוסף"],
+};
+
+/** True when `title` equals the default title in either language (current or earlier versions). */
 export function isDefaultSectionTitle(type: SectionType, title: string | null): boolean {
   if (title === null || title.trim() === "") return true;
   const t = title.trim();
-  return t === DEFAULT_SECTION_TITLES.he[type] || t === DEFAULT_SECTION_TITLES.en[type];
+  return t === DEFAULT_SECTION_TITLES.he[type] || t === DEFAULT_SECTION_TITLES.en[type] || !!LEGACY_DEFAULT_TITLES[type]?.includes(t);
 }

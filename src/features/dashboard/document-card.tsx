@@ -73,22 +73,23 @@ export function DocumentCard({ doc, linkedCv }: { doc: AnyDocument; linkedCv?: C
 
   return (
     <article
-      className="group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-shadow focus-within:ring-[3px] focus-within:ring-ring/40 hover:shadow-md"
+      className="group relative flex w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-shadow focus-within:ring-[3px] focus-within:ring-ring/40 hover:shadow-md"
       data-testid="doc-card"
       data-doc-id={doc.id}
     >
-      <Link href={href} className="block bg-muted/60 p-4 outline-none" tabIndex={-1} aria-hidden>
+      {/* Not a link: the page has links of its own (email, LinkedIn); the title link covers the whole card. */}
+      <div className="bg-muted/60 p-4" aria-hidden>
         <CvThumbnail doc={doc.type === "cv" ? doc : resolveLetter(doc, linkedCv)} className="rounded-sm shadow-paper" />
-      </Link>
-      <div className="flex items-start gap-2 border-t p-3">
+      </div>
+      <div className="mt-auto flex items-start gap-2 border-t p-3">
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-medium">
             <Link href={href} className="bidi-plain rounded-sm outline-none after:absolute after:inset-0 after:content-['']" data-testid="doc-title">
               {title}
             </Link>
           </h3>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <Badge variant={doc.language === "he" ? "secondary" : "outline"} lang={doc.language} data-testid="lang-badge">
+          <div className="mt-1 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+            <Badge className="shrink-0" variant={doc.language === "he" ? "secondary" : "outline"} lang={doc.language} data-testid="lang-badge">
               {doc.language === "he" ? t("common.langBadgeHe") : t("common.langBadgeEn")}
             </Badge>
             {doc.type === "coverLetter" && linkedCv ? (
@@ -96,10 +97,10 @@ export function DocumentCard({ doc, linkedCv }: { doc: AnyDocument; linkedCv?: C
                 {t.rich("card.forCv", { title: linkedCv.title, bdi: (c) => <bdi>{c}</bdi> })}
               </span>
             ) : (
-              <span>{meta.name[locale === "he" ? "he" : "en"]}</span>
+              <span className="min-w-0 truncate">{meta.name[locale === "he" ? "he" : "en"]}</span>
             )}
             <span aria-hidden>·</span>
-            <time dateTime={doc.updatedAt}>{t("card.edited", { when })}</time>
+            <time dateTime={doc.updatedAt} className="shrink-0">{t("card.edited", { when })}</time>
           </div>
         </div>
         <DropdownMenu>

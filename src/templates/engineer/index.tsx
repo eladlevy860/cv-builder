@@ -13,7 +13,7 @@ export const engineer: TemplateDefinition = {
   meta: TEMPLATE_MAP.engineer,
   className: "tpl-engineer",
   themeDefaults: { fontBody: "ibm-plex-sans-hebrew", fontHeading: "ibm-plex-sans-hebrew", headingStyle: "caps" },
-  sideTypes: ["skills", "languages", "courses", "awards", "references"],
+  sideTypes: ["skills", "languages"],
   build(ctx) {
     const { main, side } = splitSections(ctx, this.sideTypes);
     return {
@@ -26,7 +26,7 @@ export const engineer: TemplateDefinition = {
         </>
       ),
       main: blocksFor(ctx, main, { subtitleInline: true }),
-      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips" }),
+      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "end" }),
     };
   },
   Frame,

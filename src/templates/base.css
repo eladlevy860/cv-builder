@@ -78,6 +78,9 @@
 .cv-iso {
   unicode-bidi: isolate;
 }
+.cv-nowrap {
+  white-space: nowrap;
+}
 
 .cv-frame {
   display: flex;
@@ -125,12 +128,31 @@
   padding: 0.15em 0.5em;
   border-radius: 0.2em;
 }
+/* "Caps": small spaced capitals in English. Hebrew has no capitals and spaced
+   Hebrew letters read badly, so Hebrew gets a smaller, heavier heading instead. */
 .cv-hs-caps .cv-heading {
   font-size: 1.02em;
-  letter-spacing: 0.08em;
 }
 .cv-hs-caps[lang="en"] .cv-heading {
   text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.cv-hs-caps[lang="he"] .cv-heading {
+  font-size: 1.1em;
+  font-weight: 800;
+}
+
+.cv-heading-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  vertical-align: -0.12em;
+  margin-inline-end: 0.45em;
+}
+.cv-heading-icon svg {
+  width: 1em;
+  height: 1em;
 }
 
 /* ---------------------------------------------------------------- header */
@@ -201,6 +223,10 @@
 .cv-block:has(> .cv-item) + .cv-block > .cv-item {
   margin-block-start: calc(var(--cv-gap) * 0.5);
 }
+/* Skill groups are one line each: keep them close together. */
+.cv-block:has(> .cv-item--skills) + .cv-block > .cv-item--skills {
+  margin-block-start: calc(var(--cv-gap) * 0.18);
+}
 .cv-entry-head {
   display: flex;
   align-items: baseline;
@@ -230,6 +256,27 @@
 }
 .cv-entry-subline {
   color: #374151;
+}
+
+/* Date column at the inline start (right in Hebrew): the Israeli CV layout. */
+.cv-entry--date-start {
+  display: grid;
+  /* At least the usual width of a range in this date format (so entries line up),
+     wider for a wider font, and wrapping only past 11em (month names). */
+  grid-template-columns: fit-content(11em) minmax(0, 1fr);
+  column-gap: var(--cv-date-gap, 0.9em);
+  align-items: baseline;
+}
+.cv-entry-datecol {
+  min-width: var(--cv-date-w);
+}
+.cv-entry-datecol .cv-date {
+  white-space: normal;
+  color: #374151;
+  font-weight: 500;
+}
+.cv-entry-main {
+  min-width: 0;
 }
 .cv-entry-meta {
   display: flex;
@@ -353,6 +400,34 @@
 }
 .cv-dot--on {
   background: var(--cv-accent);
+}
+.cv-bar {
+  display: block;
+  block-size: 0.38em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cv-accent) 18%, white);
+  overflow: hidden;
+  margin-block-start: 0.25em;
+}
+.cv-bar-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--cv-accent);
+}
+.cv-page .cv-langs .cv-lang.cv-lang--bar {
+  display: block;
+}
+.cv-lang-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5em;
+}
+.cv-page .cv-lang--bar .cv-lang-level {
+  flex-basis: auto;
+  font-size: 0.9em;
+  color: #6b7280;
 }
 .cv-langs {
   display: flex;

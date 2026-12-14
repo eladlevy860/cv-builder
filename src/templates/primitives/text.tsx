@@ -22,7 +22,8 @@ export function runs(text: string, base: Dir): ReactNode {
     r.rtl === (base === "rtl") ? (
       r.text
     ) : (
-      <span key={i} dir={r.rtl ? "rtl" : "ltr"} className="cv-iso">
+      // Letter-less runs ("(2023–2025)", "12%") never break across lines.
+      <span key={i} dir={r.rtl ? "rtl" : "ltr"} className={/\p{L}/u.test(r.text) ? "cv-iso" : "cv-iso cv-nowrap"}>
         {r.text}
       </span>
     ),
