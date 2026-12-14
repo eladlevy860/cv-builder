@@ -23,6 +23,7 @@ First release: a bilingual (Hebrew / English) CV builder with first-class right-
 - **Optional accounts** (Supabase, free tier): sync between devices with conflict-safe merging, and public read-only share links. Row Level Security keeps each user's data private. Off unless configured; the app is fully usable without an account.
 - **Free deployment guide** ([DEPLOY.md](DEPLOY.md)) for Supabase + Vercel, and a Dockerfile for self-hosting with server-side PDF.
 - **Tests:** unit tests (Vitest), end-to-end and visual snapshot tests of every template in both languages (Playwright), Word page-length checks (LibreOffice), and database security tests on PostgreSQL.
+- **Automatic releases:** a GitHub Actions workflow publishes a GitHub Release with these notes whenever the version in `package.json` changes on `main`.
 
 [Unreleased]: https://github.com/eladlevy860/cv-builder/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/eladlevy860/cv-builder/releases/tag/v1.0.0
