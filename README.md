@@ -2,7 +2,7 @@
 
 A local-first web app for writing CVs and cover letters in **Hebrew (RTL)** and **English (LTR)**. Right-to-left support is built in from the start, not added afterwards. Data lives in your browser (IndexedDB), with JSON backup and restore. Optional accounts (Supabase, free tier) add sync between devices and share links; see [DEPLOY.md](DEPLOY.md) to publish it for free.
 
-> **Status: Phase 8 (Import, accounts and sharing) done.** Phase 7 (AI assistant) is on hold.
+> **Version 1.0.0** (see [CHANGELOG.md](CHANGELOG.md)). Phases 1–6 and 8 are done; Phase 7 (AI assistant) is on hold.
 > - **Phase 1:** the app shell in Hebrew and English with RTL mirroring, data model and migrations, Dexie storage, the dashboard, and JSON backup/import.
 > - **Phase 2:** the split-screen editor, every section type including Military Service, drag-and-drop, autosave, undo/redo, version history, a paginated live preview, and three templates.
 > - **Phase 3:** PDF via headless Chromium, a "Print / Save as PDF" fallback, Word export with right-to-left Hebrew paragraphs, and the bidi test strings checked in the preview, the PDF and the DOCX.
