@@ -10,7 +10,7 @@ function Frame(props: FrameProps) {
 
 /**
  * Monogram: the initials in a double ring beside the name, a contact strip,
- * and a narrow column at the inline end (left in Hebrew) for skills and
+ * and a narrow column (right in Hebrew, right in English too) for skills and
  * languages.
  */
 export const monogram: TemplateDefinition = {

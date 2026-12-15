@@ -536,6 +536,17 @@
 .cv-2col-body > .cv-region {
   min-width: 0;
 }
+/*
+ * Hebrew: the side column (skills, languages) always sits on the right, at the
+ * inline start (owner's preference), also in templates that put it at the end
+ * in English. Only the visual order changes; the DOM keeps main first.
+ */
+.cv-page[dir="rtl"] .cv-2col-body {
+  grid-template-columns: var(--cv-side-w, 32%) minmax(0, 1fr);
+}
+.cv-page[dir="rtl"] .cv-2col-body > [data-region="side"] {
+  order: -1;
+}
 
 /* Languages in narrow side columns: the level goes on its own line. */
 .cv-2col-body [data-region="side"] .cv-langs {

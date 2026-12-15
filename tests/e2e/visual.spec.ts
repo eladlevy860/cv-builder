@@ -37,3 +37,16 @@ for (const template of ["classic", "modern-sidebar", "bold"]) {
     });
   }
 }
+
+// Owner's preference: in Hebrew the side column (skills, languages) is on the right in every
+// two-column template, whichever side it takes in English.
+for (const template of ALL.filter((t) => t.columns === 2).map((t) => t.id)) {
+  test(`side column on the right in Hebrew · ${template}`, async ({ page }) => {
+    await page.goto(`/render?sample=he&template=${template}`);
+    await page.waitForFunction(() => window.__RENDER_DONE__ === true);
+    const first = page.locator(".cv-pages > .cv-page").first();
+    const side = await first.locator('[data-region="side"]').boundingBox();
+    const main = await first.locator('[data-region="main"]').boundingBox();
+    expect(side!.x).toBeGreaterThan(main!.x);
+  });
+}

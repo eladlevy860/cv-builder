@@ -129,10 +129,10 @@ test.describe("template drawer", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(firstPage(page)).toHaveClass(/tpl-engineer/);
-    // Hebrew: the side panel is on the left (inline end), the main column on the right.
+    // Hebrew: the side panel (skills, languages) is on the right, the main column on the left.
     const side = await firstPage(page).locator('[data-region="side"]').boundingBox();
     const main = await firstPage(page).locator('[data-region="main"]').boundingBox();
-    expect(side!.x).toBeLessThan(main!.x);
+    expect(side!.x).toBeGreaterThan(main!.x);
     await expect(firstPage(page)).toContainText("דנה לוי");
 
     await page.keyboard.press("Control+z");

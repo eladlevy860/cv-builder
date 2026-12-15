@@ -3,7 +3,9 @@ import type { FrameProps } from "../types";
 /**
  * Frame for two-column templates with a full-width header on the first
  * page: the header, then main and side regions side by side. `sideFirst`
- * puts the side column at the inline start (right in Hebrew).
+ * puts the side column at the inline start in both languages; without it the
+ * side column is at the end in English. In Hebrew base.css always shows it on
+ * the right.
  */
 export function TwoColumnFrame({ header, main, side, prefix, sideFirst = false }: FrameProps & { prefix: string; sideFirst?: boolean }) {
   const sideEl = (

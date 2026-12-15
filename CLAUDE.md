@@ -13,7 +13,7 @@ right-to-left support (mixed Hebrew + English tool names, emails, phones and dat
 always stay in the right order). Sixteen templates, live paginated A4 preview, PDF / print /
 Word export, writing help and ATS tools, cover letters, a job tracker, import from PDF/Word,
 and optional accounts (Supabase) for sync between devices and public share links.
-Released as **v1.1.0** (see CHANGELOG.md). Repo: `eladlevy860/cv-builder` (public).
+Released as **v1.2.0** (see CHANGELOG.md). Repo: `eladlevy860/cv-builder` (public).
 
 ## The owner and how to work with them
 
@@ -46,7 +46,7 @@ Released as **v1.1.0** (see CHANGELOG.md). Repo: `eladlevy860/cv-builder` (publi
 | 7 | **AI assistant — ON HOLD** by the owner's choice | not started |
 | 8 | Import from PDF/Word, optional accounts + sync (Supabase free tier), public share links, free deployment guide | done |
 | 9 | Hebrew-first polish: Israeli section titles and order, date column at the start (`theme.datePosition`, schema v2), 6 new templates (16 total), dashboard card fix | done (v1.1.0) |
-| 10 | Owner feedback: dates on their own line above the details (Hebrew default, schema v3), "move to side column" per section, military last, ATS research + PDF reading-order fixes (`tests/e2e/ats.spec.ts`) | done, not yet released |
+| 10 | Owner feedback: dates on their own line above the details (Hebrew default, schema v3), "move to side column" per section, military last, ATS research + PDF reading-order fixes (`tests/e2e/ats.spec.ts`) | done (v1.2.0) |
 
 **Deployment:** live on Vercel at https://cv-builder-seven-theta.vercel.app (the repo's homepage).
 Vercel is connected to GitHub: every merge into `main` deploys automatically (a "Vercel" commit
@@ -146,6 +146,9 @@ tests/unit, tests/e2e (+ mock-supabase.mjs, pdf-text.ts, visual snapshots), test
   the end of the title line (default for English). Side columns use "above"; Timeline's axis forces
   its own placement. Word export: a date paragraph with keepNext for `"above"`, "date<TAB>title"
   with a hanging indent for `"start"`.
+- Hebrew: the side column (skills, languages) is always on the **right** (owner's request). base.css
+  flips `.cv-2col-body` in `[dir="rtl"]` pages (`order: -1`, DOM keeps main first); templates with a
+  divider hairline move it to the other edge in RTL. `visual.spec.ts` checks every two-column template.
 - Section `placement` ("auto" | "main" | "side"): the section menu's "move to side/main column"
   (two-column templates only) sets it; "auto" means the template's default column.
 - Israeli defaults (owner's request): Hebrew titles "תמצית", "כישורים"; order summary → experience →
