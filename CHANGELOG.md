@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Planned
+- Optional AI assistant (Phase 7, on hold): each user's own Anthropic API key, sent directly from the browser; suggestions shown as accept/reject changes.
+
+## [1.1.0] - 2026-12-15
+
+Hebrew-first polish: Israeli CV conventions by default and six new templates.
+
 ### Added
 - **Six new templates** (16 in total): **Formal** (the common Israeli layout: centered header, one contact line with bars, shaded section strips), **Executive** (dark side column with photo, name and details, round section icons, language level bars), **Angle** (diagonal-cut colored header), **Monogram** (initials in a double ring, contact strip, narrow skills column), **Ribbon** (section titles on ribbons running in from the page edge) and **Glow** (gradient header, pill titles, soft tinted column).
 - **Date position** in the design panel: a date column at the start of each entry (right in Hebrew — the Israeli convention and the new default for Hebrew CVs) or at the end of the title line (the English default). Word export follows it (date, tab, and a hanging indent so the entry lines up beside the date).
@@ -19,9 +26,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Dashboard cards in a row have the same height (a long template name no longer wraps and makes one card taller), and the card no longer nests links (a warning in development).
 - Import reads a date at the start of a line ("2019 – 2022 Engineer, Acme"), as produced by the new date column.
-
-### Planned
-- Optional AI assistant (Phase 7, on hold): each user's own Anthropic API key, sent directly from the browser; suggestions shown as accept/reject changes.
 
 ## [1.0.0] - 2026-12-14
 
@@ -40,5 +44,6 @@ First release: a bilingual (Hebrew / English) CV builder with first-class right-
 - **Tests:** unit tests (Vitest), end-to-end and visual snapshot tests of every template in both languages (Playwright), Word page-length checks (LibreOffice), and database security tests on PostgreSQL.
 - **Automatic releases:** a GitHub Actions workflow publishes a GitHub Release with these notes whenever the version in `package.json` changes on `main`.
 
-[Unreleased]: https://github.com/eladlevy860/cv-builder/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/eladlevy860/cv-builder/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/eladlevy860/cv-builder/releases/tag/v1.1.0
 [1.0.0]: https://github.com/eladlevy860/cv-builder/releases/tag/v1.0.0

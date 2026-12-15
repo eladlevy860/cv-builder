@@ -13,7 +13,7 @@ right-to-left support (mixed Hebrew + English tool names, emails, phones and dat
 always stay in the right order). Sixteen templates, live paginated A4 preview, PDF / print /
 Word export, writing help and ATS tools, cover letters, a job tracker, import from PDF/Word,
 and optional accounts (Supabase) for sync between devices and public share links.
-Released as **v1.0.0** (see CHANGELOG.md). Repo: `eladlevy860/cv-builder` (public).
+Released as **v1.1.0** (see CHANGELOG.md). Repo: `eladlevy860/cv-builder` (public).
 
 ## The owner and how to work with them
 
@@ -45,10 +45,12 @@ Released as **v1.0.0** (see CHANGELOG.md). Repo: `eladlevy860/cv-builder` (publi
 | 6 | Cover letters (linked to a CV's design/header), job tracker kanban | done |
 | 7 | **AI assistant — ON HOLD** by the owner's choice | not started |
 | 8 | Import from PDF/Word, optional accounts + sync (Supabase free tier), public share links, free deployment guide | done |
-| 9 | Hebrew-first polish: Israeli section titles and order, date column at the start (`theme.datePosition`, schema v2), 6 new templates (16 total), dashboard card fix | done (unreleased) |
+| 9 | Hebrew-first polish: Israeli section titles and order, date column at the start (`theme.datePosition`, schema v2), 6 new templates (16 total), dashboard card fix | done (v1.1.0) |
 
-**Not done yet:** the app is not deployed. `DEPLOY.md` is the step-by-step guide
-(Supabase + Vercel, free); the owner does those steps with their own accounts.
+**Deployment:** live on Vercel at https://cv-builder-seven-theta.vercel.app (the repo's homepage).
+Vercel is connected to GitHub: every merge into `main` deploys automatically (a "Vercel" commit
+status appears on `main`). `DEPLOY.md` is the setup guide (Supabase + Vercel, free). On Vercel's free
+plan there is no server Chromium, so PDF falls back to the browser's print dialog.
 
 **If Phase 7 is resumed** (agreed design): AI off by default; each user enters **their
 own** Anthropic API key in Settings, stored only in their browser and sent **directly from
