@@ -52,7 +52,7 @@
     "f4Title": "Your data, your backup",
     "f4Body": "Stored locally in your browser, with full JSON backup and restore.",
     "templatesTitle": "Templates",
-    "templatesSubtitle": "Ten original designs, each tested in Hebrew and English."
+    "templatesSubtitle": "16 original designs, each tested in Hebrew and English."
   },
   "dashboard": {
     "title": "My documents",
@@ -228,6 +228,9 @@
     "actions": "Actions for {title}",
     "moveUp": "Move up",
     "moveDown": "Move down",
+    "moveToMain": "Move to the main column",
+    "moveToSide": "Move to the side column",
+    "twoColumnOnly": "Only in two-column templates",
     "delete": "Delete section",
     "deleteTitle": "Delete the “<bdi>{title}</bdi>” section?",
     "deleteBody": "The section and all its items are removed. You can undo this with Ctrl+Z.",
@@ -417,6 +420,7 @@
     "dateFormat": "Date format",
     "presentLabel": "Word for an ongoing period",
     "datePosition": "Date position",
+    "datePositionAbove": "On its own line above the details",
     "datePositionStart": "In a column on the {side}",
     "datePositionEnd": "On the title line, on the {side}",
     "sideRight": "right",
@@ -545,6 +549,8 @@
     "readiness": "ATS readiness",
     "templateOk": "{name} is single-column and ATS-friendly.",
     "templateColumns": "This template has two columns or graphic blocks. Some applicant-tracking systems read them in the wrong order; for online applications, an ATS-friendly template is safer.",
+    "formatHe": "For Israeli staffing agencies and recruiting systems, a Word file (.docx) is the safest: Hebrew keeps its order in every system. The PDF has real text and reads well in modern systems, but some older ones reverse Hebrew in PDFs. If the job ad asks for a format, send that one.",
+    "formatEn": "A Word file (.docx) is the safest format for applicant-tracking systems; the PDF has real text and reads well in modern systems too. If the job ad asks for a format, send that one.",
     "switchTemplate": "Templates",
     "photo": "Your photo is shown. ATS systems ignore photos, and many companies outside Israel prefer CVs without one.",
     "customTitles": "Custom section titles: {titles}. Standard titles (Experience, Education, Skills) are easier for ATS systems to recognize.",

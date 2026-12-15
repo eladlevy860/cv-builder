@@ -139,7 +139,21 @@
   width: 0.95em;
   height: 0.95em;
 }
-.tpl-executive .ex-main .cv-entry-datecol .cv-date {
+.tpl-executive .ex-main .cv-entry-datecol .cv-date,
+.tpl-executive .ex-main .cv-entry-when .cv-date {
   color: color-mix(in srgb, var(--cv-accent) 85%, #374151);
   font-weight: 600;
+}
+/* Dated sections moved into the side column (e.g. Education): readable on the dark column. */
+.tpl-executive .ex-side .cv-entry-title {
+  color: var(--cv-on-accent);
+}
+.tpl-executive .ex-side .cv-entry-sub,
+.tpl-executive .ex-side .cv-entry-loc,
+.tpl-executive .ex-side .cv-entry-sep,
+.tpl-executive .ex-side .cv-entry-meta,
+.tpl-executive .ex-side .cv-entry-meta-label,
+.tpl-executive .ex-side .cv-entry-body,
+.tpl-executive .ex-side .cv-link {
+  color: var(--ex-soft);
 }

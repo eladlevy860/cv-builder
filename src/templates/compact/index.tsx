@@ -24,7 +24,7 @@ export const compact: TemplateDefinition = {
         </>
       ),
       main: blocksFor(ctx, main, { subtitleInline: true }),
-      side: blocksFor(ctx, side, { subtitleInline: false, skills: "inline", datePlacement: "end" }),
+      side: blocksFor(ctx, side, { subtitleInline: false, skills: "inline", datePlacement: "above" }),
     };
   },
   Frame,

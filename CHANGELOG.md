@@ -8,6 +8,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Planned
 - Optional AI assistant (Phase 7, on hold): each user's own Anthropic API key, sent directly from the browser; suggestions shown as accept/reject changes.
 
+## [1.2.0] - 2026-12-15
+
+Dates above the details, a side-column switch, and CVs that applicant tracking systems read in the right order.
+
+### Added
+- **Date on its own line above the details** ("Above the details" in the design panel): section title, then the date, then the role and its bullets. It is the new default for Hebrew CVs; Word export follows it (a date paragraph kept with the entry below it).
+- **Move a section to the side column** (or back) from the section menu in two-column templates — for example Education next to skills and languages.
+- ATS tab: advice on which file to send (Word is the safest for Israeli agencies and older systems; send the format the ad asks for).
+- End-to-end ATS test: every template's PDF is read back in reading order (bullets with their job, contacts separated, document title).
+
+### Changed
+- **Hebrew: skills and languages are always on the right.** Compact, Engineer and Monogram used to put their side column on the left in Hebrew; every two-column template now shows it on the right (English is unchanged).
+- Default section order puts Projects and Courses & Certifications above Military Service, which now comes last.
+- Side columns show dates on their own line too, and the location under the place name.
+- Shorter Hebrew sample CV so it still fits one page with dates above.
+- Document schema version 3: Hebrew documents that used the date column move to "above"; English documents keep their setting. Section order in existing documents is your data and is not changed.
+
+### Fixed
+- PDF text order for applicant tracking systems: bullets now come right after the job they belong to (they were collected at the end of the page by some readers), contact details, skills and languages no longer run together into one word, and language/meta rows keep each item's text in order.
+- The PDF's document title is now "<name> – קורות חיים" / "<name> – CV" instead of the app's name.
+- Landing page said there were 10 templates; there are 16.
+- Executive and Glow Hebrew CVs fit one page in Word.
+
 ## [1.1.0] - 2026-12-15
 
 Hebrew-first polish: Israeli CV conventions by default and six new templates.

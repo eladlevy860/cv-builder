@@ -84,7 +84,8 @@
 .tpl-angle[dir="rtl"] .cv-heading::after {
   background: linear-gradient(to left, color-mix(in srgb, var(--cv-accent) 35%, white), transparent);
 }
-.tpl-angle .cv-entry-datecol .cv-date {
+.tpl-angle .cv-entry-datecol .cv-date,
+.tpl-angle .cv-entry-when .cv-date {
   color: var(--cv-accent);
   font-weight: 600;
 }

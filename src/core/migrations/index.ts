@@ -22,6 +22,15 @@ export const MIGRATIONS: Migration[] = [
       theme: { ...(d.theme as object), datePosition: d.language === "he" ? "start" : "end" },
     }),
   },
+  {
+    from: 2,
+    description: "Hebrew documents still on the old default date column move to the new default: the date on its own line above the entry",
+    up: (d) => {
+      const theme = d.theme as Record<string, unknown> | undefined;
+      if (d.language !== "he" || !theme || theme.datePosition !== "start") return d;
+      return { ...d, theme: { ...theme, datePosition: "above" } };
+    },
+  },
 ];
 
 export class MigrationError extends Error {}

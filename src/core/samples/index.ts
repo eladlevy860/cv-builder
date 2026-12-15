@@ -35,8 +35,8 @@ function hebrewSample(): CvDocument {
 
   const summary = createSection("summary");
   summary.content = richTextFromPlain(
-    "סטודנט שנה ד' להנדסת מכונות בטכניון, עם ניסיון מעשי בתכן מכני, שרטוט לפי GD&T וליווי ייצור בתעשייה הביטחונית (05/2025 – היום). " +
-      "שליטה גבוהה ב-SolidWorks 2024 וב-MATLAB, יכולת למידה עצמית ועבודת צוות. מחפש משרת מהנדס תכן.",
+    "סטודנט שנה ד' להנדסת מכונות בטכניון, עם ניסיון בתכן מכני ושרטוט לפי GD&T בתעשייה הביטחונית (05/2025 – היום). " +
+      "שליטה ב-SolidWorks 2024 וב-MATLAB, למידה עצמית ועבודת צוות. מחפש משרת מהנדס תכן.",
   );
 
   const experience = createSection("experience");
@@ -49,7 +49,6 @@ function hebrewSample(): CvDocument {
       dates: { start: { year: 2025, month: 5 }, end: null, present: true },
       description: richTextFromBullets([
         'תכנון עגלות ל-צב"ד, כולל BOM ו-SOW',
-        "הכנת שרטוטי ייצור לפי GD&T ותקן ISO 9001:2015",
         "ניתוחי חוזק ב-ANSYS שהובילו להפחתת משקל המכלול ב-12%",
         "כלים ותקנים: C++, MATLAB, ISO 9001:2015",
       ]),
@@ -77,7 +76,6 @@ function hebrewSample(): CvDocument {
       location: "חיפה",
       dates: { start: { year: 2022, month: 10 }, end: { year: 2026, month: 7 }, present: false },
       grade: "88",
-      description: richTextFromPlain("פרויקט גמר: מערכת אחיזה רובוטית לקו ייצור (2023–2025)"),
     },
   ];
 
@@ -90,7 +88,6 @@ function hebrewSample(): CvDocument {
       rank: "סמל ראשון",
       dates: { start: { year: 2018, month: 8 }, end: { year: 2021, month: 8 }, present: false },
       distinctions: "מצטיין יחידה",
-      description: richTextFromBullets(["אחזקה מונעת של מערכות הידראוליות לפי נהלי איכות"]),
     },
   ];
 
@@ -124,7 +121,7 @@ function hebrewSample(): CvDocument {
     { ...createItem("languages"), language: "אנגלית", fluency: "רמה גבוהה מאוד", level: 4 },
   ];
 
-  doc.sections = [summary, experience, education, military, projects, courses, skillsSection, languages] as Section[];
+  doc.sections = [summary, experience, education, projects, courses, skillsSection, languages, military] as Section[];
   return doc;
 }
 
@@ -230,7 +227,7 @@ function englishSample(): CvDocument {
     { ...createItem("languages"), language: "English", fluency: "Full professional proficiency", level: 4 },
   ];
 
-  doc.sections = [summary, experience, education, military, projects, courses, skillsSection, languages] as Section[];
+  doc.sections = [summary, experience, education, projects, courses, skillsSection, languages, military] as Section[];
   return doc;
 }
 

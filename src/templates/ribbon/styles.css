@@ -61,7 +61,8 @@
   color: var(--cv-accent);
   border: 0;
 }
-.tpl-ribbon .cv-entry-datecol .cv-date {
+.tpl-ribbon .cv-entry-datecol .cv-date,
+.tpl-ribbon .cv-entry-when .cv-date {
   color: var(--cv-accent);
   font-weight: 600;
 }

@@ -27,7 +27,7 @@ export const bold: TemplateDefinition = {
         </div>
       ),
       main: blocksFor(ctx, main, { subtitleInline: false }),
-      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "end" }),
+      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "above" }),
     };
   },
   Frame,

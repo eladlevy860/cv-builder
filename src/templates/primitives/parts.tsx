@@ -141,6 +141,11 @@ export function LinkText({ value }: { value: string }) {
   );
 }
 
+/** A real space that takes no room (see `.cv-wsp`): keeps words apart in the PDF's text. */
+export function WordGap() {
+  return <span className="cv-wsp"> </span>;
+}
+
 export type DatePlacement = "start" | "end" | "above";
 
 /** Where an entry's date goes: the template's choice, or the document's theme setting. */
@@ -193,7 +198,12 @@ export function EntryView({
             </>
           )}
         </div>
-        {placement === "end" && <DateText ctx={ctx} date={entry.date} numeric={entry.numericDate} />}
+        {placement === "end" && entry.date && (
+          <>
+            <WordGap />
+            <DateText ctx={ctx} date={entry.date} numeric={entry.numericDate} />
+          </>
+        )}
       </div>
       {subLine && (
         <div className="cv-entry-subline">
@@ -288,6 +298,7 @@ export function SkillGroupView({
               {display === "text" && (s.levelText || s.level > 0) && (
                 <span className="cv-skill-level"> ({runs(s.levelText || levelLabel(s.level, ctx.lang), ctx.dir)})</span>
               )}
+              <WordGap />
             </span>
           ))}
         </span>
@@ -314,7 +325,9 @@ export function LanguageView({
       <div className="cv-lang cv-lang--bar">
         <div className="cv-lang-row">
           <Field text={item.language} ctx={ctx} className="cv-lang-name" />
+          <WordGap />
           {section.levelDisplay === "text" && fluency && <Field text={fluency} ctx={ctx} className="cv-lang-level" />}
+          <WordGap />
         </div>
         {item.level > 0 && <LevelBar level={item.level} />}
       </div>
@@ -334,6 +347,7 @@ export function LanguageView({
           </>
         )
       )}
+      <WordGap />
     </div>
   );
 }
@@ -386,6 +400,7 @@ export function Contacts({ ctx, layout = "inline" }: { ctx: RenderContext; layou
         <li key={c.key} className="cv-contact">
           {c.icon}
           {c.node}
+          <WordGap />
         </li>
       ))}
     </ul>

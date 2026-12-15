@@ -31,9 +31,9 @@ export const nowIso = (): string => new Date().toISOString();
 
 export const DEFAULT_TEMPLATE_ID = "classic";
 
-/** Hebrew CVs keep dates in a column on the right (inline start); English ones at the end of the title line. */
+/** Hebrew CVs put each date on its own line above the entry; English ones at the end of the title line. */
 export function defaultDatePosition(language: Language): Theme["datePosition"] {
-  return language === "he" ? "start" : "end";
+  return language === "he" ? "above" : "end";
 }
 
 export function defaultTheme(language: Language): Theme {
@@ -154,8 +154,8 @@ export function createSection<T extends SectionType>(type: T): SectionOf<T> {
 
 /** Default section set for a new blank CV. */
 export const DEFAULT_SECTION_ORDER: Record<Language, SectionType[]> = {
-  he: ["summary", "experience", "education", "military", "skills", "languages"],
-  en: ["summary", "experience", "education", "military", "skills", "languages"],
+  he: ["summary", "experience", "education", "skills", "languages", "military"],
+  en: ["summary", "experience", "education", "skills", "languages", "military"],
 };
 
 export function createCv(opts: { language: Language; templateId?: string; title?: string }): CvDocument {

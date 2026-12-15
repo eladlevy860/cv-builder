@@ -26,7 +26,7 @@ export const engineer: TemplateDefinition = {
         </>
       ),
       main: blocksFor(ctx, main, { subtitleInline: true }),
-      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "end" }),
+      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "above" }),
     };
   },
   Frame,

@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { migrateDocument } from "@/core/migrations";
 import { createSampleLetter, resolveLetter } from "@/core/letter";
 import type { AnyDocument, CoverLetterDocument, CvDocument } from "@/core/model/schema";
 import { createSampleCv } from "@/core/samples";
+import { documentTitle } from "@/core/export/title";
 import { getStorage } from "@/core/storage";
 import { applyTemplate } from "@/templates/apply";
 import { PagedDocument } from "@/templates/paginator";
@@ -64,12 +65,15 @@ export function RenderView() {
     );
   }, []);
 
+  const title = useRef("");
   useEffect(() => {
-    if (state?.doc) document.title = state.doc.basics.name.trim() || state.doc.title;
+    if (state?.doc) document.title = title.current = documentTitle(state.doc);
   }, [state]);
 
   const onReady = useCallback(() => {
     if (window.__RENDER_DONE__) return;
+    // Again here: Next.js may set the app's own title after the effect above.
+    if (title.current) document.title = title.current;
     window.__RENDER_DONE__ = true;
     if (new URLSearchParams(window.location.search).get("print") === "1") {
       // Let the browser paint the final layout before opening the dialog.

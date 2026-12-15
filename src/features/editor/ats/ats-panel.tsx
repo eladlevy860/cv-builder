@@ -174,6 +174,7 @@ export function AtsPanel({ onTemplates }: { onTemplates: () => void }) {
             {t("templateColumns")}
           </Note>
         )}
+        <Note>{doc.language === "he" ? t("formatHe") : t("formatEn")}</Note>
         {doc.theme.showPhoto && meta.supportsPhoto && doc.basics.photo && <Note>{t("photo")}</Note>}
         {customTitles.length > 0 && <Note>{t("customTitles", { titles: customTitles.map((s) => sectionTitle(s, doc.language)).join(", ") })}</Note>}
       </ul>

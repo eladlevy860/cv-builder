@@ -23,7 +23,7 @@ function Frame({ header, main }: FrameProps) {
 export const angle: TemplateDefinition = {
   meta: TEMPLATE_MAP.angle,
   className: "tpl-angle",
-  themeDefaults: { fontHeading: "rubik", headingStyle: "plain" },
+  themeDefaults: { fontHeading: "rubik", headingStyle: "plain", sectionSpacing: 4 },
   build(ctx) {
     const { main } = splitSections(ctx, undefined);
     return {

@@ -10,7 +10,7 @@ function Frame(props: FrameProps) {
 
 /**
  * Monogram: the initials in a double ring beside the name, a contact strip,
- * and a narrow column at the inline end (left in Hebrew) for skills and
+ * and a narrow column (right in Hebrew, right in English too) for skills and
  * languages.
  */
 export const monogram: TemplateDefinition = {
@@ -38,7 +38,7 @@ export const monogram: TemplateDefinition = {
         </>
       ),
       main: blocksFor(ctx, main, { subtitleInline: true }),
-      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "end", languageBars: true }),
+      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "above", languageBars: true }),
     };
   },
   Frame,
