@@ -32,7 +32,7 @@ export const student: TemplateDefinition = {
           <Contacts ctx={ctx} />
         </>
       ),
-      main: blocksFor(ctx, main, (s) => (s.type === "courses" ? { subtitleInline: false, perRow: 2 } : { subtitleInline: true })),
+      main: blocksFor(ctx, main, (s) => (s.type === "courses" ? { subtitleInline: false, perRow: 2, datePlacement: "end" } : { subtitleInline: true })),
       side: [],
     };
   },

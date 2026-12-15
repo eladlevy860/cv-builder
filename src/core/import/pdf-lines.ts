@@ -44,7 +44,9 @@ function logicalRtl(items: PdfItem[]): string {
     if (STRONG_LTR.test(items[i].str) && !HEBREW.test(items[i].str)) {
       let j = i;
       let lastStrong = i;
-      while (j + 1 < items.length && !HEBREW.test(items[j + 1].str) && !LIST_SEP.test(items[j + 1].str)) {
+      // A wide gap also ends the run: a date column beside an English token ("10/2022 – 07/2026   B.Sc.")
+      // are two units, read right to left.
+      while (j + 1 < items.length && !HEBREW.test(items[j + 1].str) && !LIST_SEP.test(items[j + 1].str) && gapText(items[j], items[j + 1]) !== "   ") {
         j++;
         if (STRONG_LTR.test(items[j].str)) lastStrong = j;
       }

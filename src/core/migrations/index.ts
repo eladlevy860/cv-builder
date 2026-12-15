@@ -12,14 +12,17 @@ export type Migration = {
   up: (doc: Record<string, unknown>) => Record<string, unknown>;
 };
 
-/**
- * Registered migrations, in order. Version 1 is the first released schema, so
- * the list is empty for now. Example for the future:
- *
- *   { from: 1, description: "add theme.columnRatio",
- *     up: (d) => ({ ...d, theme: { ...(d.theme as object), columnRatio: 0.33 } }) }
- */
-export const MIGRATIONS: Migration[] = [];
+/** Registered migrations, in order. Version 1 is the first released schema (1.0.0). */
+export const MIGRATIONS: Migration[] = [
+  {
+    from: 1,
+    description: "add theme.datePosition (Hebrew: date column at the start, English: at the end of the title line)",
+    up: (d) => ({
+      ...d,
+      theme: { ...(d.theme as object), datePosition: d.language === "he" ? "start" : "end" },
+    }),
+  },
+];
 
 export class MigrationError extends Error {}
 

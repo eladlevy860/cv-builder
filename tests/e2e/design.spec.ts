@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TEMPLATES } from "@/templates/meta";
 
 /** Creates a sample CV and opens it in the editor (UI in the given locale). */
 async function openSample(page: Page, language: "he" | "en", template = "classic", ui: "he" | "en" = "en") {
@@ -25,14 +26,14 @@ test.describe("design panel", () => {
     await expect(page.getByTestId("design-template-name")).toHaveText("Classic");
 
     await page.getByTestId("accent-presets").getByRole("radio").nth(2).click();
-    expect(await cssVar(page, "--cv-accent")).toBe("#0f766e");
+    await expect.poll(() => cssVar(page, "--cv-accent")).toBe("#0f766e");
     await page.getByTestId("accent-hex").fill("#AA3300");
-    expect(await cssVar(page, "--cv-accent")).toBe("#aa3300");
+    await expect.poll(() => cssVar(page, "--cv-accent")).toBe("#aa3300");
 
     await page.getByTestId("font-size").fill("11");
-    expect(await cssVar(page, "--cv-fs")).toBe("11pt");
+    await expect.poll(() => cssVar(page, "--cv-fs")).toBe("11pt");
     await page.getByTestId("font-body").selectOption("rubik");
-    expect(await cssVar(page, "--cv-font-body")).toContain("Rubik");
+    await expect.poll(() => cssVar(page, "--cv-font-body")).toContain("Rubik");
 
     await page.getByTestId("heading-style-caps").click();
     await expect(firstPage(page)).toHaveClass(/cv-hs-caps/);
@@ -43,14 +44,21 @@ test.describe("design panel", () => {
     await expect(firstPage(page)).toHaveClass(/cv-no-icons/);
     await expect(firstPage(page).locator(".cv-icon")).toHaveCount(0);
 
+    // Hebrew: dates in a column at the start (right); the switch moves them to the end of the title line.
+    await expect(firstPage(page).locator(".cv-entry--date-start").first()).toBeVisible();
+    await page.getByTestId("date-position").selectOption("end");
+    await expect(firstPage(page).locator(".cv-entry--date-start")).toHaveCount(0);
+    await expect(firstPage(page).locator(".cv-entry--date-end").first()).toBeVisible();
+
     await page.getByTestId("page-size-Letter").click();
-    expect(await cssVar(page, "--cv-page-w")).toBe("215.9mm");
+    await expect.poll(() => cssVar(page, "--cv-page-w")).toBe("215.9mm");
 
     await page.getByTestId("reset-design").click();
-    expect(await cssVar(page, "--cv-accent")).toBe("#1f4e79");
-    expect(await cssVar(page, "--cv-fs")).toBe("10pt");
-    expect(await cssVar(page, "--cv-page-w")).toBe("210mm");
+    await expect.poll(() => cssVar(page, "--cv-accent")).toBe("#1f4e79");
+    await expect.poll(() => cssVar(page, "--cv-fs")).toBe("10pt");
+    await expect.poll(() => cssVar(page, "--cv-page-w")).toBe("210mm");
     await expect(firstPage(page)).not.toHaveClass(/cv-no-icons/);
+    await expect(firstPage(page).locator(".cv-entry--date-start").first()).toBeVisible();
     // Changes are saved like any other edit.
     await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "saved");
   });
@@ -72,7 +80,7 @@ test.describe("template drawer", () => {
     const drawer = page.getByTestId("template-drawer");
     await expect(drawer).toBeVisible();
     const cards = drawer.locator('[data-testid^="template-card-"]');
-    await expect(cards).toHaveCount(10);
+    await expect(cards).toHaveCount(TEMPLATES.length);
     // Each thumbnail is the real first page of this CV.
     for (const id of ["minimal", "bold", "engineer", "student"]) {
       const card = drawer.getByTestId(`template-card-${id}`);
@@ -83,9 +91,9 @@ test.describe("template drawer", () => {
     await expect(drawer.getByTestId("template-card-classic")).toHaveAttribute("aria-pressed", "true");
 
     await drawer.getByTestId("template-filter-two").click();
-    await expect(cards).toHaveCount(4);
+    await expect(cards).toHaveCount(TEMPLATES.filter((t) => t.columns === 2).length);
     await drawer.getByTestId("template-filter-ats").click();
-    await expect(cards).toHaveCount(4);
+    await expect(cards).toHaveCount(TEMPLATES.filter((t) => t.atsFriendly).length);
     await drawer.getByTestId("template-filter-all").click();
 
     await drawer.getByTestId("template-card-engineer").click();
@@ -128,7 +136,7 @@ test.describe("page length", () => {
     await expect(page.getByTestId("preview-page")).toHaveCount(1);
     await expect(page.getByTestId("sparse-warning")).toHaveCount(0);
     // The user's font size is kept; spacing is what gets tightened first.
-    expect(await cssVar(page, "--cv-fs")).toBe("10.5pt");
+    await expect.poll(() => cssVar(page, "--cv-fs")).toBe("10.5pt");
 
     await page.keyboard.press("Control+z");
     await expect(page.getByTestId("preview-page")).toHaveCount(2);

@@ -13,7 +13,7 @@ export const compact: TemplateDefinition = {
   meta: TEMPLATE_MAP.compact,
   className: "tpl-compact",
   themeDefaults: { baseFontSize: 9, lineHeight: 1.3, sectionSpacing: 3.5, pageMargins: 10, headingStyle: "caps" },
-  sideTypes: ["skills", "languages", "courses", "awards", "references"],
+  sideTypes: ["skills", "languages"],
   build(ctx) {
     const { main, side } = splitSections(ctx, this.sideTypes);
     return {
@@ -24,7 +24,7 @@ export const compact: TemplateDefinition = {
         </>
       ),
       main: blocksFor(ctx, main, { subtitleInline: true }),
-      side: blocksFor(ctx, side, { subtitleInline: false, skills: "inline" }),
+      side: blocksFor(ctx, side, { subtitleInline: false, skills: "inline", datePlacement: "end" }),
     };
   },
   Frame,

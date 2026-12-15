@@ -78,7 +78,7 @@ test.describe("editor", () => {
     const side = await pageEl.locator(".ms-side").boundingBox();
     const main = await pageEl.locator(".ms-main").boundingBox();
     expect(side!.x).toBeGreaterThan(main!.x); // sidebar on the right in Hebrew
-    await expect(pageEl).toContainText("מהנדס מכונות (סטודנט)");
+    await expect(pageEl).toContainText("מהנדס מכונות – משרת סטודנט");
 
     await page.getByTestId("template-menu").click();
     await page.getByTestId("template-card-classic").click();

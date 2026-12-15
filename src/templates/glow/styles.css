@@ -1,0 +1,105 @@
+/*
+ * Glow: a gradient header with soft circles and rounded lower corners,
+ * pill titles, and a rounded tinted column at the inline start.
+ */
+.tpl-glow {
+  --cv-side-w: 32%;
+  --gl-2: color-mix(in oklab, var(--cv-accent) 62%, #ec4899);
+  --gl-tint: color-mix(in srgb, var(--cv-accent) 7%, white);
+}
+.tpl-glow .gl-header {
+  margin: calc(var(--cv-margin) * 0.45);
+  margin-block-end: 0;
+  padding: calc(var(--cv-margin) * 0.75) calc(var(--cv-margin) * 0.75);
+  border-radius: 5mm;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 92% -30%, rgb(255 255 255 / 0.2) 0 22%, transparent 22.5%),
+    radial-gradient(circle at 4% 130%, rgb(255 255 255 / 0.14) 0 20%, transparent 20.5%),
+    radial-gradient(circle at 70% 160%, rgb(255 255 255 / 0.1) 0 16%, transparent 16.5%),
+    linear-gradient(120deg, var(--cv-accent), var(--gl-2));
+}
+.tpl-glow .gl-band-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+}
+.tpl-glow .gl-band-text {
+  flex: 1;
+  min-width: 0;
+}
+.tpl-glow .gl-header :is(.cv-name, .cv-headline, .cv-contacts, .cv-icon, .cv-contact-label) {
+  color: #ffffff;
+}
+.tpl-glow .cv-name {
+  font-size: 2.6em;
+  font-weight: 700;
+}
+.tpl-glow .gl-header .cv-headline {
+  opacity: 0.92;
+}
+.tpl-glow .gl-header .cv-contacts {
+  margin-block-start: 0.65em;
+}
+.tpl-glow .gl-photo {
+  width: 28mm;
+  height: 28mm;
+  border: 3px solid rgb(255 255 255 / 0.85);
+}
+.tpl-glow .gl-main {
+  padding: var(--cv-gap) var(--cv-margin) var(--cv-margin) calc(var(--cv-margin) * 0.6);
+  padding-inline: calc(var(--cv-margin) * 0.6) var(--cv-margin);
+}
+.tpl-glow .gl-side {
+  margin: var(--cv-gap) 0 calc(var(--cv-margin) * 0.6);
+  margin-inline-start: calc(var(--cv-margin) * 0.45);
+  padding: calc(var(--cv-margin) * 0.6) calc(var(--cv-margin) * 0.55);
+  border-radius: 4mm;
+  background: var(--gl-tint);
+}
+.tpl-glow .gl-frame--rest .gl-main {
+  padding-block-start: var(--cv-margin);
+}
+.tpl-glow .gl-frame--rest .gl-side {
+  margin-block-start: var(--cv-margin);
+}
+
+/* Pill titles. */
+.tpl-glow .cv-heading {
+  font-size: 1.1em;
+}
+.tpl-glow.cv-hs-filled .cv-heading {
+  width: fit-content;
+  padding: 0.18em 0.9em;
+  border-radius: 999px;
+  background: linear-gradient(120deg, var(--cv-accent), var(--gl-2));
+  color: #ffffff;
+}
+.tpl-glow .cv-entry-datecol .cv-date {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+.tpl-glow .cv-rt ul > li::before {
+  background: radial-gradient(circle closest-side, var(--gl-2) calc(100% - 0.6px), transparent 100%) center / 0.34em 0.34em no-repeat;
+}
+.tpl-glow .gl-side .cv-skills + .cv-skills,
+.tpl-glow .gl-side .cv-item + .cv-item,
+.tpl-glow .gl-side .cv-block:has(> .cv-item) + .cv-block > .cv-item {
+  margin-block-start: 0.6em;
+}
+.tpl-glow .gl-side .cv-skills--chips .cv-skill {
+  background: #ffffff;
+  border-radius: 999px;
+  font-size: 0.88em;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cv-accent) 25%, white);
+}
+.tpl-glow .gl-side .cv-langs {
+  gap: 0.5em;
+}
+.tpl-glow .gl-side .cv-bar-fill {
+  background: linear-gradient(90deg, var(--cv-accent), var(--gl-2));
+}
+.tpl-glow .gl-side .cv-entry-head {
+  flex-wrap: wrap;
+  column-gap: 0.5em;
+}

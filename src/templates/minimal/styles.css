@@ -60,10 +60,17 @@
 }
 .tpl-minimal.cv-hs-caps .min-label .cv-heading {
   font-size: 0.86em;
-  letter-spacing: 0.12em;
   font-weight: 600;
   /* Same baseline as the body text next to it. */
   line-height: calc(var(--cv-lh) / 0.86);
+}
+.tpl-minimal.cv-hs-caps[lang="en"] .min-label .cv-heading {
+  letter-spacing: 0.12em;
+}
+.tpl-minimal.cv-hs-caps[lang="he"] .min-label .cv-heading {
+  font-size: 1em;
+  font-weight: 700;
+  line-height: var(--cv-lh);
 }
 .tpl-minimal.cv-hs-line .min-label .cv-heading {
   padding-block-end: 0.15em;

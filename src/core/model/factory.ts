@@ -31,6 +31,11 @@ export const nowIso = (): string => new Date().toISOString();
 
 export const DEFAULT_TEMPLATE_ID = "classic";
 
+/** Hebrew CVs keep dates in a column on the right (inline start); English ones at the end of the title line. */
+export function defaultDatePosition(language: Language): Theme["datePosition"] {
+  return language === "he" ? "start" : "end";
+}
+
 export function defaultTheme(language: Language): Theme {
   return {
     accentColor: "#1f4e79",
@@ -46,6 +51,7 @@ export function defaultTheme(language: Language): Theme {
     showIcons: true,
     dateFormat: "MM/YYYY",
     presentLabelHe: "היום",
+    datePosition: defaultDatePosition(language),
   };
 }
 

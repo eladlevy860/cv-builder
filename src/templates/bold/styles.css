@@ -69,8 +69,11 @@
   color: var(--cv-accent);
   font-weight: 600;
 }
-.tpl-bold .bd-side .cv-skills-list li + li {
-  margin-block-start: 0.15em;
+.tpl-bold .bd-side .cv-skills--chips .cv-skill {
+  background: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--cv-accent) 35%, white);
+  border-radius: 0.2em;
+  font-size: 0.88em;
 }
 .tpl-bold .bd-side .cv-skills + .cv-skills,
 .tpl-bold .bd-side .cv-item + .cv-item,

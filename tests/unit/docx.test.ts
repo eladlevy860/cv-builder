@@ -80,6 +80,19 @@ describe("DOCX export", () => {
     }
   });
 
+  it("date column: Hebrew entries start with the date and hang beside it; English dates end the title line", async () => {
+    const he = await readDocx(await docxToBuffer(createSampleCv("he")));
+    const job = he.find((p) => p.text.includes("מדריך מעבדה"))!;
+    expect(job.text.startsWith("10/2023 – 02/2025\t")).toBe(true);
+    const en = await readDocx(await docxToBuffer(createSampleCv("en")));
+    const enJob = en.find((p) => p.text.includes("Lab Instructor"))!;
+    expect(enJob.text.endsWith("\t10/2023 – 02/2025")).toBe(true);
+    const enStart = createSampleCv("en");
+    enStart.theme.datePosition = "start";
+    const moved = (await readDocx(await docxToBuffer(enStart))).find((p) => p.text.includes("Lab Instructor"))!;
+    expect(moved.text.startsWith("10/2023 – 02/2025\t")).toBe(true);
+  });
+
   it("English: LTR paragraphs and no RTL runs", async () => {
     const doc = createSampleCv("en");
     const buf = await docxToBuffer(doc);

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Section, SectionItem, SectionType } from "@/core/model/schema";
 import { renderableSections, toEntry } from "@/core/render/entries";
 import type { Block, RenderContext } from "../types";
-import { EntryView, LanguageView, SectionHeading, SkillGroupView } from "./parts";
+import { EntryView, LanguageView, SectionHeading, SkillGroupView, type DatePlacement } from "./parts";
 import { RichTextView } from "./text";
 
 export type SectionRenderOptions = {
@@ -10,8 +10,12 @@ export type SectionRenderOptions = {
   skills?: "inline" | "list" | "chips";
   /** Subtitle (organization) on the title line or on its own line. */
   subtitleInline?: boolean;
-  /** Where entry dates go (see EntryView). */
-  datePlacement?: "end" | "above";
+  /** Where entry dates go (see EntryView); default: the document's theme setting. */
+  datePlacement?: DatePlacement;
+  /** Icons beside section headings (shown when the theme's icons are on). */
+  headingIcons?: boolean;
+  /** Language levels as bars. */
+  languageBars?: boolean;
   /** Groups items into rows of N (one block per row) laid out as a grid. */
   perRow?: number;
   /** Custom item renderer (return undefined to fall back to the default). */
@@ -26,7 +30,7 @@ export function renderItem(ctx: RenderContext, section: Section, item: SectionIt
     case "skills":
       return <SkillGroupView ctx={ctx} section={section} item={item as never} variant={opts.skills ?? "inline"} />;
     case "languages":
-      return <LanguageView ctx={ctx} section={section} item={item as never} />;
+      return <LanguageView ctx={ctx} section={section} item={item as never} bars={opts.languageBars} />;
     default:
       return (
         <EntryView
@@ -46,7 +50,7 @@ export function sectionBlocks(ctx: RenderContext, section: Section, opts: Sectio
       key: `${section.id}:h`,
       sectionId: section.id,
       keepWithNext: true,
-      node: <SectionHeading ctx={ctx} section={section} />,
+      node: <SectionHeading ctx={ctx} section={section} icon={opts.headingIcons} />,
     },
   ];
   if (section.type === "summary") {

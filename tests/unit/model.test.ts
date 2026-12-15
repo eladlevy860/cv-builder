@@ -9,7 +9,7 @@ import {
   richTextFromPlain,
   richTextToPlain,
 } from "@/core/model/richtext";
-import { SECTION_TYPES, documentSchema, sectionSchema } from "@/core/model/schema";
+import { SCHEMA_VERSION, SECTION_TYPES, documentSchema, sectionSchema } from "@/core/model/schema";
 import { createSampleCv, BIDI_FIXTURE_STRINGS } from "@/core/samples";
 import { DEFAULT_SECTION_TITLES, sectionTitle } from "@/core/i18n-doc/labels";
 
@@ -18,7 +18,7 @@ describe("factories", () => {
     for (const language of ["he", "en"] as const) {
       const doc = createCv({ language });
       expect(documentSchema.parse(doc)).toEqual(doc);
-      expect(doc.schemaVersion).toBe(1);
+      expect(doc.schemaVersion).toBe(SCHEMA_VERSION);
       expect(doc.basics.extras).toEqual([]); // optional personal fields off by default
     }
   });

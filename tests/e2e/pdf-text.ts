@@ -18,7 +18,8 @@ function logicalRtl(items: Item[]): string {
     if (STRONG_LTR.test(items[i].str)) {
       let j = i;
       let lastStrong = i;
-      while (j + 1 < items.length && !/[֐-׿]/.test(items[j + 1].str)) {
+      // A wide gap (a date column beside "B.Sc.") ends the run.
+      while (j + 1 < items.length && !/[֐-׿]/.test(items[j + 1].str) && items[j + 1].x - (items[j].x + items[j].w) <= items[j].h * 0.8) {
         j++;
         if (STRONG_LTR.test(items[j].str)) lastStrong = j;
       }

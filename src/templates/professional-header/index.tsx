@@ -19,7 +19,7 @@ function Frame({ header, main }: FrameProps) {
 export const professionalHeader: TemplateDefinition = {
   meta: TEMPLATE_MAP["professional-header"],
   className: "tpl-professional-header",
-  themeDefaults: { headingStyle: "line" },
+  themeDefaults: { headingStyle: "line", sectionSpacing: 4.5 },
   build(ctx) {
     const { main } = splitSections(ctx, undefined);
     return {

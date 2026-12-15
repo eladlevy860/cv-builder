@@ -1,9 +1,30 @@
 import type { ReactNode } from "react";
-import { CalendarIcon, CarIcon, GlobeIcon, IdCardIcon, Link2Icon, MailIcon, MapPinIcon, PhoneIcon, UserIcon } from "lucide-react";
+import {
+  AwardIcon,
+  BadgeCheckIcon,
+  BriefcaseIcon,
+  CalendarIcon,
+  CarIcon,
+  FolderGitIcon,
+  GlobeIcon,
+  GraduationCapIcon,
+  HandHeartIcon,
+  IdCardIcon,
+  LanguagesIcon,
+  Link2Icon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  ShieldIcon,
+  SparklesIcon,
+  UserIcon,
+  UsersIcon,
+  WrenchIcon,
+} from "lucide-react";
 import { classifyContact, formatIsraeliPhone } from "@/core/bidi";
 import type { FormattedRange } from "@/core/i18n-doc/dates";
-import { sectionTitle } from "@/core/i18n-doc/labels";
-import type { Section, SectionOf } from "@/core/model/schema";
+import { PERSONAL_DETAILS_TITLE, sectionTitle } from "@/core/i18n-doc/labels";
+import type { Section, SectionOf, SectionType } from "@/core/model/schema";
 import { extraLabel, levelLabel, type Entry } from "@/core/render/entries";
 import type { RenderContext } from "../types";
 import { Field, Ltr, RichTextView, runs } from "./text";
@@ -12,12 +33,66 @@ import { Field, Ltr, RichTextView, runs } from "./text";
 // Headings and dates
 // ---------------------------------------------------------------------------
 
-export function SectionHeading({ ctx, section }: { ctx: RenderContext; section: Section }) {
+const SECTION_ICONS: Record<SectionType, typeof MailIcon> = {
+  summary: UserIcon,
+  experience: BriefcaseIcon,
+  education: GraduationCapIcon,
+  military: ShieldIcon,
+  projects: FolderGitIcon,
+  skills: WrenchIcon,
+  languages: LanguagesIcon,
+  courses: BadgeCheckIcon,
+  awards: AwardIcon,
+  volunteering: HandHeartIcon,
+  references: UsersIcon,
+  custom: SparklesIcon,
+};
+
+/** Section heading; templates that ask for it get an icon per section type (when icons are on). */
+export function SectionHeading({ ctx, section, icon = false }: { ctx: RenderContext; section: Section; icon?: boolean }) {
+  const Icon = SECTION_ICONS[section.type];
   return (
     <h2 className="cv-heading" data-section-id={section.id}>
+      {icon && ctx.theme.showIcons && (
+        <span className="cv-heading-icon" aria-hidden>
+          <Icon />
+        </span>
+      )}
       <span className="cv-heading-text">{runs(sectionTitle(section, ctx.lang), ctx.dir)}</span>
     </h2>
   );
+}
+
+/** Initials for a monogram: first letters of the first and last words ("נועם כהן" → "נכ"). */
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  const first = [...words[0]][0] ?? "";
+  const last = words.length > 1 ? ([...words[words.length - 1]][0] ?? "") : "";
+  return (first + last).toUpperCase();
+}
+
+/** A level as a bar (1–5), for templates that show skill and language levels as bars. */
+export function LevelBar({ level, max = 5 }: { level: number; max?: number }) {
+  return (
+    <span className="cv-bar" role="img" aria-label={`${level}/${max}`}>
+      <span className="cv-bar-fill" style={{ inlineSize: `${(Math.max(0, Math.min(level, max)) / max) * 100}%` }} />
+    </span>
+  );
+}
+
+/** A heading that is not tied to a section (e.g. "פרטים אישיים" above the contacts in a side column). */
+export function PlainHeading({ ctx, title }: { ctx: RenderContext; title: string }) {
+  return (
+    <h2 className="cv-heading">
+      <span className="cv-heading-text">{runs(title, ctx.dir)}</span>
+    </h2>
+  );
+}
+
+/** "פרטים אישיים" / "Personal Details". */
+export function PersonalDetailsHeading({ ctx }: { ctx: RenderContext }) {
+  return <PlainHeading ctx={ctx} title={PERSONAL_DETAILS_TITLE[ctx.lang]} />;
 }
 
 /**
@@ -66,26 +141,38 @@ export function LinkText({ value }: { value: string }) {
   );
 }
 
+export type DatePlacement = "start" | "end" | "above";
+
+/** Where an entry's date goes: the template's choice, or the document's theme setting. */
+export function entryDatePlacement(ctx: RenderContext, placement?: DatePlacement): DatePlacement {
+  return placement ?? ctx.theme.datePosition ?? "end";
+}
+
 export function EntryView({
   ctx,
   entry,
   subtitleInline = true,
   showLocation = true,
-  datePlacement = "end",
+  datePlacement,
 }: {
   ctx: RenderContext;
   entry: Entry;
   /** Render "Title, Subtitle" on one line (true) or the subtitle on its own line. */
   subtitleInline?: boolean;
   showLocation?: boolean;
-  /** "end": on the title line, at the inline end. "above": its own line above the title (timelines). */
-  datePlacement?: "end" | "above";
+  /**
+   * "start": a date column at the inline start (right in Hebrew), the entry beside it.
+   * "end": on the title line, at the inline end. "above": its own line above the title (timelines).
+   * Default: the document's `theme.datePosition`.
+   */
+  datePlacement?: DatePlacement;
 }) {
-  const sep = ctx.lang === "he" ? ", " : ", ";
+  const placement = entryDatePlacement(ctx, datePlacement);
+  const sep = ", ";
   const subLine = !subtitleInline && (entry.subtitle || (showLocation && entry.location));
-  return (
-    <div className={`cv-entry cv-entry--date-${datePlacement}`}>
-      {datePlacement === "above" && entry.date && (
+  const content = (
+    <>
+      {placement === "above" && entry.date && (
         <div className="cv-entry-when">
           <DateText ctx={ctx} date={entry.date} numeric={entry.numericDate} />
         </div>
@@ -106,7 +193,7 @@ export function EntryView({
             </>
           )}
         </div>
-        {datePlacement === "end" && <DateText ctx={ctx} date={entry.date} numeric={entry.numericDate} />}
+        {placement === "end" && <DateText ctx={ctx} date={entry.date} numeric={entry.numericDate} />}
       </div>
       {subLine && (
         <div className="cv-entry-subline">
@@ -130,8 +217,17 @@ export function EntryView({
         </div>
       )}
       {entry.description && <RichTextView value={entry.description} ctx={ctx} className="cv-entry-body" />}
-    </div>
+    </>
   );
+  if (placement === "start") {
+    return (
+      <div className="cv-entry cv-entry--date-start">
+        <div className="cv-entry-datecol">{entry.date && <DateText ctx={ctx} date={entry.date} numeric={entry.numericDate} />}</div>
+        <div className="cv-entry-main">{content}</div>
+      </div>
+    );
+  }
+  return <div className={`cv-entry cv-entry--date-${placement}`}>{content}</div>;
 }
 
 // ---------------------------------------------------------------------------
@@ -204,12 +300,26 @@ export function LanguageView({
   ctx,
   section,
   item,
+  bars = false,
 }: {
   ctx: RenderContext;
   section: SectionOf<"languages">;
   item: SectionOf<"languages">["items"][number];
+  /** Name and level text on one row and a level bar below (side columns of some templates). */
+  bars?: boolean;
 }) {
   const fluency = item.fluency || (item.level ? levelLabel(item.level, ctx.lang) : "");
+  if (bars && section.levelDisplay !== "none") {
+    return (
+      <div className="cv-lang cv-lang--bar">
+        <div className="cv-lang-row">
+          <Field text={item.language} ctx={ctx} className="cv-lang-name" />
+          {section.levelDisplay === "text" && fluency && <Field text={fluency} ctx={ctx} className="cv-lang-level" />}
+        </div>
+        {item.level > 0 && <LevelBar level={item.level} />}
+      </div>
+    );
+  }
   return (
     <div className="cv-lang">
       <Field text={item.language} ctx={ctx} className="cv-lang-name" />

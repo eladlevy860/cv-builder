@@ -29,11 +29,11 @@ async function importFile(page: Page, file: string) {
 }
 
 const cases = [
-  { lang: "he", template: "classic", kind: "pdf", name: "נועם כהן", job: "מהנדס מכונות (סטודנט)" },
+  { lang: "he", template: "classic", kind: "pdf", name: "נועם כהן", job: "מהנדס מכונות – משרת סטודנט" },
   { lang: "en", template: "classic", kind: "pdf", name: "Noam Cohen", job: "Mechanical Engineering Intern" },
-  { lang: "he", template: "modern-sidebar", kind: "pdf", name: "נועם כהן", job: "מהנדס מכונות (סטודנט)" },
+  { lang: "he", template: "modern-sidebar", kind: "pdf", name: "נועם כהן", job: "מהנדס מכונות – משרת סטודנט" },
   { lang: "en", template: "classic", kind: "docx", name: "Noam Cohen", job: "Mechanical Engineering Intern" },
-  { lang: "he", template: "classic", kind: "docx", name: "נועם כהן", job: "מהנדס מכונות (סטודנט)" },
+  { lang: "he", template: "classic", kind: "docx", name: "נועם כהן", job: "מהנדס מכונות – משרת סטודנט" },
 ] as const;
 
 test.describe("import a CV from PDF / Word", () => {

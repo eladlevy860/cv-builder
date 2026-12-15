@@ -24,6 +24,18 @@ export function onAccent(hex: string): string {
   return contrastWhite >= Math.min(contrastBlack, 4.5) ? "#ffffff" : "#111827";
 }
 
+/**
+ * Width of the date column ("start" date position), in em of the entry text:
+ * wide enough for one line of the longest usual range in each date format
+ * ("10/2023 – 02/2025", "2023 – 2025"); longer ranges (month names) wrap.
+ */
+export const DATE_COLUMN_EM: Record<Theme["dateFormat"], number> = {
+  YYYY: 5.3,
+  "MM/YYYY": 8.1,
+  "MMM YYYY": 8.1,
+  "MMMM YYYY": 8.1,
+};
+
 export function themeStyle(theme: Theme): CSSProperties {
   const size = PAGE_SIZES[theme.pageSize];
   return {
@@ -37,5 +49,6 @@ export function themeStyle(theme: Theme): CSSProperties {
     "--cv-margin": `${theme.pageMargins}mm`,
     "--cv-page-w": `${size.width}mm`,
     "--cv-page-h": `${size.height}mm`,
+    "--cv-date-w": `${DATE_COLUMN_EM[theme.dateFormat]}em`,
   } as CSSProperties;
 }

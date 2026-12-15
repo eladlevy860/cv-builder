@@ -1,0 +1,105 @@
+/*
+ * Angle: a header band cut on a diagonal (lower toward the inline start),
+ * slanted markers before section titles, skills as tags.
+ */
+.tpl-angle .an-band {
+  position: relative;
+  background:
+    linear-gradient(115deg, transparent 0 62%, color-mix(in srgb, var(--cv-on-accent) 9%, transparent) 62% 74%, transparent 74%),
+    var(--cv-accent);
+  color: var(--cv-on-accent);
+  padding: calc(var(--cv-margin) * 0.85) var(--cv-margin) calc(var(--cv-margin) * 1.5);
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%);
+}
+.tpl-angle[dir="rtl"] .an-band {
+  background:
+    linear-gradient(245deg, transparent 0 62%, color-mix(in srgb, var(--cv-on-accent) 9%, transparent) 62% 74%, transparent 74%),
+    var(--cv-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 72%);
+}
+.tpl-angle .an-band-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+}
+.tpl-angle .an-band-text {
+  flex: 1;
+  min-width: 0;
+}
+.tpl-angle .an-band :is(.cv-name, .cv-headline, .cv-contacts, .cv-icon, .cv-contact-label) {
+  color: var(--cv-on-accent);
+}
+.tpl-angle .cv-name {
+  font-size: 2.6em;
+  font-weight: 700;
+}
+.tpl-angle .an-band .cv-headline {
+  font-size: 1.15em;
+  opacity: 0.92;
+}
+.tpl-angle .an-band .cv-contacts {
+  margin-block-start: 0.65em;
+}
+.tpl-angle .an-photo {
+  width: 30mm;
+  height: 30mm;
+  border: 3px solid color-mix(in srgb, var(--cv-on-accent) 80%, transparent);
+}
+.tpl-angle .an-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--cv-gap) * 0.4) var(--cv-margin) var(--cv-margin);
+}
+.tpl-angle .an-body--rest {
+  padding-block-start: var(--cv-margin);
+}
+
+/* Titles: a slanted marker, the title and a fading rule. */
+.tpl-angle .cv-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 1.2em;
+  color: #111827;
+}
+.tpl-angle .cv-heading::before {
+  content: "";
+  flex: none;
+  width: 0.55em;
+  height: 1em;
+  background: var(--cv-accent);
+  transform: skewX(-18deg);
+}
+.tpl-angle[dir="rtl"] .cv-heading::before {
+  transform: skewX(18deg);
+}
+.tpl-angle .cv-heading::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--cv-accent) 35%, white), transparent);
+}
+.tpl-angle[dir="rtl"] .cv-heading::after {
+  background: linear-gradient(to left, color-mix(in srgb, var(--cv-accent) 35%, white), transparent);
+}
+.tpl-angle .cv-entry-datecol .cv-date {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+.tpl-angle .cv-skills--chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3em 0.6em;
+}
+.tpl-angle .cv-skills--chips .cv-skills-name {
+  margin: 0;
+  min-width: 7em;
+}
+.tpl-angle .cv-skills--chips .cv-skill {
+  border-radius: 0.15em;
+  background: color-mix(in srgb, var(--cv-accent) 10%, white);
+  border-block-end: 2px solid var(--cv-accent);
+}

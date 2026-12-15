@@ -19,12 +19,10 @@
 .tpl-elegant .cv-name {
   font-size: 2.5em;
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: #1c1917;
 }
 .tpl-elegant .cv-headline {
   color: var(--cv-accent);
-  letter-spacing: 0.03em;
 }
 .tpl-elegant .cv-contacts {
   justify-content: center;
@@ -34,6 +32,15 @@
 .tpl-elegant .cv-heading {
   font-weight: 500;
   font-size: 1.18em;
+}
+/* Letter-spacing only for Latin script: spaced Hebrew letters read badly. */
+.tpl-elegant[lang="en"] .cv-name {
+  letter-spacing: 0.04em;
+}
+.tpl-elegant[lang="en"] .cv-headline {
+  letter-spacing: 0.03em;
+}
+.tpl-elegant[lang="en"] .cv-heading {
   letter-spacing: 0.05em;
 }
 /* "Line" style: centered between two hairlines. */
