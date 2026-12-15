@@ -30,7 +30,7 @@ export const glow: TemplateDefinition = {
         </div>
       ),
       main: blocksFor(ctx, main, { subtitleInline: true }),
-      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "end", languageBars: true }),
+      side: blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "above", languageBars: true }),
     };
   },
   Frame,

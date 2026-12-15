@@ -46,6 +46,7 @@ Released as **v1.1.0** (see CHANGELOG.md). Repo: `eladlevy860/cv-builder` (publi
 | 7 | **AI assistant — ON HOLD** by the owner's choice | not started |
 | 8 | Import from PDF/Word, optional accounts + sync (Supabase free tier), public share links, free deployment guide | done |
 | 9 | Hebrew-first polish: Israeli section titles and order, date column at the start (`theme.datePosition`, schema v2), 6 new templates (16 total), dashboard card fix | done (v1.1.0) |
+| 10 | Owner feedback: dates on their own line above the details (Hebrew default, schema v3), "move to side column" per section, military last, ATS research + PDF reading-order fixes (`tests/e2e/ats.spec.ts`) | done, not yet released |
 
 **Deployment:** live on Vercel at https://cv-builder-seven-theta.vercel.app (the repo's homepage).
 Vercel is connected to GitHub: every merge into `main` deploys automatically (a "Vercel" commit
@@ -123,16 +124,32 @@ tests/unit, tests/e2e (+ mock-supabase.mjs, pdf-text.ts, visual snapshots), test
   `<bdi>` with `fieldDir`: a field containing letters of the document's script follows the
   document direction (so `B.Sc. – הנדסת מכונות` reads RTL in a Hebrew CV).
 - Numeric date ranges are one isolated LTR run; "05/2025 – היום" keeps Hebrew order.
-- CSS uses **logical properties only** (no left/right); bullets are drawn at
-  `inset-inline-start`. Bullets contain a **transparent "•" character** (visible dot is a
-  background) so PDFs have real bullets for ATS systems and import — keep it.
+- CSS uses **logical properties only** (no left/right). Bullets are an inline-block
+  `::before` on `.cv-rt ul > li > p:first-child` (not on the `li`, which would sit on its own
+  line) holding a **transparent "•" character** (visible dot is a background) so PDFs have real
+  bullets for ATS systems and import — keep it.
+- **PDF reading order (ATS):** Chromium writes positioned elements after in-flow content, so
+  `li` must not be `position: relative` (bullets ended up at the end of the page in PDFBox/Tika
+  and pdf.js); `.cv-block` is positioned so each block's decorations stay with its text.
+  Inline items that are visually separated by margins (contacts, skills, languages) get a
+  zero-width real space (`WordGap` in parts.tsx, `.cv-wsp`) or they extract as one glued word.
+  Rows of items (meta, main-column languages) are inline-block, not flex, so each item's text
+  stays in order. The PDF title is `documentTitle(doc)` (`src/core/export/title.ts`), set in
+  `/render` and in `src/server/pdf.ts`. `tests/e2e/ats.spec.ts` checks all this for every template.
+- ATS research (phase 10): Israeli agencies use Niloosoft (Hunter), Comeet, Adam, Civi etc.;
+  parsers Textkernel, RChilli, Sovren, HireAbility. Hebrew PDF text is reversed by
+  pdfminer-type tools whatever made the PDF; DOCX stores logical text and is the safest format.
 - No italics and no letter-spacing for Hebrew text (only `[lang="en"]`).
-- Dates: `theme.datePosition` — `"start"` is a date column at the inline start (right in Hebrew; the
-  Israeli convention, default for Hebrew), `"end"` is at the end of the title line (default for
-  English). Narrow side columns and Timeline's axis force their own placement. Word export uses
-  "date<TAB>title" with a hanging indent for `"start"`.
+- Dates: `theme.datePosition` — `"above"` is the date on its own line between the section title /
+  previous entry and the entry's title (owner's preference; default for Hebrew, schema v3 moved
+  Hebrew `"start"` documents to it), `"start"` is a date column at the inline start, `"end"` is at
+  the end of the title line (default for English). Side columns use "above"; Timeline's axis forces
+  its own placement. Word export: a date paragraph with keepNext for `"above"`, "date<TAB>title"
+  with a hanging indent for `"start"`.
+- Section `placement` ("auto" | "main" | "side"): the section menu's "move to side/main column"
+  (two-column templates only) sets it; "auto" means the template's default column.
 - Israeli defaults (owner's request): Hebrew titles "תמצית", "כישורים"; order summary → experience →
-  education → military → projects → courses → skills → languages; side columns hold only skills and
+  education → projects → courses → skills → languages → military (military last, owner's request); side columns hold only skills and
   languages (plus "פרטים אישיים"). Old default titles are still recognised (`LEGACY_DEFAULT_TITLES`).
 - Hebrew writing content uses action nouns (תכנון, הובלת, הפחתת), not first person.
 
@@ -157,7 +174,7 @@ Hebrew, explicit run directions + LRM/RLM pinning, NBSP inside number-only runs.
 **Length history (owner feedback):** first Word came out 2 pages vs 1 PDF page → spacing was
 compacted; then it was too short with a big bottom gap → now density 1.0 for one-column,
 0.9 for two-column, and per-template `wordDensity` in meta.ts (Minimal 0.85, Compact 0.8,
-Engineer 0.76). `tests/e2e/docx-fit.spec.ts` (needs LibreOffice) enforces: a one-page CV is
+Engineer 0.76, Executive 0.76, Glow 0.82). `tests/e2e/docx-fit.spec.ts` (needs LibreOffice) enforces: a one-page CV is
 one page in Word and fills > 78% of it. Don't change spacing without running it.
 
 **Storage, sync and security**

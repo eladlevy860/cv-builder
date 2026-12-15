@@ -21,7 +21,7 @@ export const elegant: TemplateDefinition = {
     fontHeading: "frank-ruhl-libre",
     fontBody: "frank-ruhl-libre",
     headingStyle: "line",
-    lineHeight: 1.45,
+    lineHeight: 1.4,
     pageMargins: 17,
   },
   build(ctx) {

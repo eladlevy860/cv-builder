@@ -80,10 +80,15 @@ describe("DOCX export", () => {
     }
   });
 
-  it("date column: Hebrew entries start with the date and hang beside it; English dates end the title line", async () => {
+  it("dates: Hebrew above the title, a date column on request, English at the end of the title line", async () => {
     const he = await readDocx(await docxToBuffer(createSampleCv("he")));
-    const job = he.find((p) => p.text.includes("מדריך מעבדה"))!;
-    expect(job.text.startsWith("10/2023 – 02/2025\t")).toBe(true);
+    const at = he.findIndex((p) => p.text.includes("מדריך מעבדה"));
+    expect(he[at].text.startsWith("מדריך מעבדה")).toBe(true);
+    expect(he[at - 1].text).toBe("10/2023 – 02/2025");
+    const heStart = createSampleCv("he");
+    heStart.theme.datePosition = "start";
+    const col = (await readDocx(await docxToBuffer(heStart))).find((p) => p.text.includes("מדריך מעבדה"))!;
+    expect(col.text.startsWith("10/2023 – 02/2025\t")).toBe(true);
     const en = await readDocx(await docxToBuffer(createSampleCv("en")));
     const enJob = en.find((p) => p.text.includes("Lab Instructor"))!;
     expect(enJob.text.endsWith("\t10/2023 – 02/2025")).toBe(true);

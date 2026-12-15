@@ -49,6 +49,8 @@ type Ctx = {
   contentWidth: number;
   /** Width of the date column (twips) when dates sit at the inline start; 0 when they end the title line. */
   dateCol: number;
+  /** Dates on their own line above the entry's title. */
+  dateAbove: boolean;
   listInstance: number;
 };
 
@@ -255,6 +257,18 @@ function entryParagraphs(ctx: Ctx, e: Entry): Paragraph[] {
         tabStops: [{ type: TabStopType.START, position: col }],
       }),
     );
+  } else if (ctx.dateAbove) {
+    // The date on its own line, then the title, then the details.
+    const before = Math.round(ctx.gap * 0.5);
+    if (e.date) {
+      out.push(
+        para(ctx, dateRuns({ color: ctx.accent.slice(1), bold: true, size: Math.round(ctx.size * 0.9) }), {
+          keepNext: true,
+          spacing: { before, after: 0 },
+        }),
+      );
+    }
+    out.push(para(ctx, head, { keepNext: true, spacing: { before: e.date ? 0 : before, after: 0 } }));
   } else {
     if (e.date) head.push(new TextRun({ text: "\t" }), ...dateRuns({ color: "4B5563" }));
     out.push(
@@ -407,6 +421,7 @@ export function buildDocx(input: CvDocument | CoverLetterDocument, today?: Date)
     gap: Math.round(ptToTwip(mmToPt(doc.theme.sectionSpacing)) * 0.85 * density),
     contentWidth: convertMillimetersToTwip(page.w) - 2 * margin,
     dateCol: doc.theme.datePosition === "start" ? wordDateColumn(doc) : 0,
+    dateAbove: doc.theme.datePosition === "above",
     listInstance: 0,
   };
   const children = [

@@ -53,7 +53,8 @@
 .tpl-formal .cv-entry-title {
   font-weight: 700;
 }
-.tpl-formal .cv-entry-datecol .cv-date {
+.tpl-formal .cv-entry-datecol .cv-date,
+.tpl-formal .cv-entry-when .cv-date {
   font-weight: 600;
   color: #1f2937;
 }

@@ -38,6 +38,19 @@
   overflow: visible !important;
 }
 
+/* Every block is positioned, so blocks (and anything positioned inside them, e.g. the
+   Timeline dots) are painted — and written into the PDF — in reading order. */
+.cv-block {
+  position: relative;
+}
+/* A real space between items laid out with a gap (contacts, tags, languages), so text
+   extracted from the PDF does not glue them together ("052-1234567elad@…"). */
+.cv-wsp {
+  display: inline-block;
+  width: 0;
+  white-space: pre;
+}
+
 .cv-page {
   position: relative;
   box-sizing: border-box;
@@ -278,12 +291,17 @@
 .cv-entry-main {
   min-width: 0;
 }
+/* Rows of short items use inline layout, not flex: Chromium writes a line's inline boxes
+   into the PDF in visual order, but flex items in source order, which in Hebrew is the
+   reverse of what bidi-aware extractors (PDFBox/Tika) expect, so they would come out
+   swapped ("שפת אם–עברית"). */
 .cv-entry-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1em;
   font-size: 0.92em;
   color: #4b5563;
+}
+.cv-entry-meta-item {
+  display: inline-block;
+  margin-inline-end: 1em;
 }
 .cv-entry-meta-label {
   color: #6b7280;
@@ -311,18 +329,21 @@
   padding-inline-start: 0;
 }
 .cv-rt ul > li {
-  position: relative;
   padding-inline-start: 1.05em;
 }
-.cv-rt ul > li::before {
+.cv-rt ul > li > p:first-child::before {
   /* A real "•" (transparent) so the PDF's text has bullets for ATS systems and import;
-     the visible dot is painted behind it, centered on the first line. */
+     the visible dot is painted behind it, centered on the first line. It stays in the
+     text flow (no absolute positioning), hanging into the item's start padding, so the
+     PDF keeps each bullet's text in reading order: positioned elements are painted, and
+     so written into the PDF, after everything else, and some extractors (PDFBox, used by
+     many ATS systems) read text in that order. */
   content: "•";
   color: transparent;
-  position: absolute;
-  inset-inline-start: 0.2em;
-  top: 0;
+  display: inline-block;
+  vertical-align: top;
   width: 0.34em;
+  margin-inline: -0.85em 0.51em;
   height: 1lh;
   line-height: inherit;
   overflow: hidden;
@@ -434,6 +455,17 @@
   flex-wrap: wrap;
   gap: 0.25em 1.4em;
 }
+/* In the main column languages share a row: inline layout (see .cv-entry-meta). */
+[data-region="main"] .cv-langs {
+  display: block;
+}
+[data-region="main"] .cv-langs > .cv-item {
+  display: inline-block;
+  margin-inline-end: 1.4em;
+}
+[data-region="main"] .cv-langs .cv-lang:not(.cv-lang--bar) {
+  display: inline;
+}
 .cv-langs .cv-item + .cv-item {
   margin-block-start: 0;
 }
@@ -473,6 +505,18 @@
 .cv-entry-when {
   font-weight: 600;
   color: var(--cv-accent);
+  line-height: 1.2;
+}
+/* Colored side columns: the date takes the column's text color. */
+[data-region="side"] .cv-entry-when {
+  color: inherit;
+}
+/* Narrow side columns: the location gets its own line instead of a dangling "·". */
+[data-region="side"] .cv-entry-subline .cv-entry-sep {
+  display: none;
+}
+[data-region="side"] .cv-entry-subline .cv-entry-loc {
+  display: block;
 }
 .cv-entry-when .cv-date {
   color: inherit;

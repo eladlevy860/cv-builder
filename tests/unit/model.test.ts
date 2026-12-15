@@ -84,7 +84,8 @@ describe("document operations", () => {
     expect(en.sections.map((s) => s.type)).toEqual(doc.sections.map((s) => s.type));
     expect(sectionTitle(en.sections[0], "en")).toBe(DEFAULT_SECTION_TITLES.en.summary);
     expect(en.sections[1].title).toBe("ניסיון רלוונטי");
-    expect(sectionTitle(en.sections[3], "en")).toBe("Military Service");
+    expect(sectionTitle(en.sections.find((s) => s.type === "military")!, "en")).toBe("Military Service");
+    expect(en.theme.datePosition).toBe("end"); // the Hebrew default "above" becomes the English default
     expect(en.basics.name).toBe(doc.basics.name); // content copied as-is
     expect(en.theme.fontBody).toBe("assistant");
     expect(documentSchema.parse(en)).toEqual(en);

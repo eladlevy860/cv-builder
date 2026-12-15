@@ -359,14 +359,21 @@ function parseLanguages(lines: Line[]): Section {
 /** Courses and awards: one item per line, with an optional date. */
 function parseSimple(type: "courses" | "awards" | "references", lines: Line[]): SectionItem[] {
   const items: SectionItem[] = [];
+  // A date on its own line (above the title) belongs to the next item.
+  let pending: YearMonth | null = null;
   for (const l of joinWrapped(lines)) {
+    if (!l.bullet && type !== "references" && SINGLE_RE.test(l.text.trim())) {
+      pending = parseDate(l.text.trim());
+      continue;
+    }
     if (l.bullet && items.length && type !== "references") {
       const last = items[items.length - 1] as SectionItem & { description: RichText };
       last.description = appendBullet(last.description, l.text);
       continue;
     }
     const segs = segments(l.text);
-    let date: YearMonth | null = null;
+    let date: YearMonth | null = pending;
+    pending = null;
     const rest: string[] = [];
     for (const s of segs) {
       if (!date && SINGLE_RE.test(s)) date = parseDate(s);

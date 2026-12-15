@@ -47,7 +47,7 @@ export const modernSidebar: TemplateDefinition = {
     return {
       header: <NameBlock ctx={ctx} />,
       main: main.flatMap((s) => sectionBlocks(ctx, s, { subtitleInline: false })),
-      side: [...top, ...side.flatMap((s) => sectionBlocks(ctx, s, { skills: "chips", subtitleInline: false, datePlacement: "end" }))],
+      side: [...top, ...side.flatMap((s) => sectionBlocks(ctx, s, { skills: "chips", subtitleInline: false, datePlacement: "above" }))],
     };
   },
   Frame,

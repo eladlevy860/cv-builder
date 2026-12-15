@@ -1,5 +1,6 @@
 import { chromium, type Browser } from "playwright";
 import type { AnyDocument } from "@/core/model/schema";
+import { documentTitle } from "@/core/export/title";
 
 /**
  * Server-side PDF rendering with headless Chromium.
@@ -58,6 +59,8 @@ export async function renderPdf(doc: AnyDocument, origin: string): Promise<Buffe
     await page.waitForFunction(() => (window as unknown as { __RENDER_DONE__?: boolean }).__RENDER_DONE__ === true, null, {
       timeout: TIMEOUT,
     });
+    // The PDF's Title: the person's name, not the app's (some ATS systems read it).
+    await page.evaluate((t) => void (document.title = t), documentTitle(doc));
     return await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true });
   } finally {
     await context.close();

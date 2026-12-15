@@ -16,7 +16,23 @@ describe("migrations", () => {
       doc.schemaVersion = 1;
       const out = migrateDocument(doc);
       expect(out.schemaVersion).toBe(SCHEMA_VERSION);
-      expect(out.theme.datePosition).toBe(language === "he" ? "start" : "end");
+      // 1 → 2 gives Hebrew a date column; 2 → 3 then moves it above the entry.
+      expect(out.theme.datePosition).toBe(language === "he" ? "above" : "end");
+    }
+  });
+
+  it("2 → 3: Hebrew documents on the old date column move to dates above the entry", () => {
+    const cases = [
+      ["he", "start", "above"],
+      ["he", "end", "end"],
+      ["en", "start", "start"],
+      ["en", "end", "end"],
+    ] as const;
+    for (const [language, before, after] of cases) {
+      const doc = JSON.parse(JSON.stringify(createCv({ language })));
+      doc.theme.datePosition = before;
+      doc.schemaVersion = 2;
+      expect(migrateDocument(doc).theme.datePosition).toBe(after);
     }
   });
 

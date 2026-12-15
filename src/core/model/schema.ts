@@ -6,7 +6,7 @@ import { richTextSchema } from "./richtext";
  * Current document schema version. Bump it and add a migration in
  * `src/core/migrations` whenever the persisted shape changes.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 // ---------------------------------------------------------------------------
 // Primitives
@@ -286,7 +286,7 @@ export type SectionItem = ItemSection["items"][number];
 export const fontIdSchema = z.enum(FONT_IDS);
 
 export const DATE_FORMATS = ["MM/YYYY", "MMM YYYY", "MMMM YYYY", "YYYY"] as const;
-export const DATE_POSITIONS = ["start", "end"] as const;
+export const DATE_POSITIONS = ["above", "start", "end"] as const;
 
 export const themeSchema = z.object({
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
@@ -307,9 +307,10 @@ export const themeSchema = z.object({
   /** Hebrew word for an ongoing period. */
   presentLabelHe: z.enum(["היום", "כיום"]),
   /**
-   * Where entry dates go: "start" — a date column at the inline start (right
-   * in Hebrew, the Israeli convention); "end" — on the title line, at the
-   * inline end (right in English).
+   * Where entry dates go: "above" — on their own line above the entry's title
+   * (the Hebrew default); "start" — a date column at the inline start, the
+   * entry beside it; "end" — on the title line, at the inline end (the
+   * English default).
    */
   datePosition: z.enum(DATE_POSITIONS),
 });

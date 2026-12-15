@@ -19,6 +19,32 @@ const firstPage = (page: Page) => page.getByTestId("preview").locator(".cv-pages
 const cssVar = (page: Page, name: string) => firstPage(page).evaluate((el, n) => el.style.getPropertyValue(n), name);
 
 test.describe("design panel", () => {
+  test("a section can move to the side column and back (two-column templates)", async ({ page }) => {
+    await openSample(page, "he", "compact");
+    const side = firstPage(page).locator('[data-region="side"]');
+    const main = firstPage(page).locator('[data-region="main"]');
+    await expect(main).toContainText("B.Sc.");
+    const panel = page.locator("[data-section-panel]", { has: page.getByTestId("section-trigger-education") });
+    await panel.getByTestId("section-menu").click();
+    await page.getByTestId("section-switch-column").click();
+    await expect(side).toContainText("B.Sc.");
+    await expect(main).not.toContainText("B.Sc.");
+    // In the side column the date goes above the degree.
+    await expect(side.locator(".cv-item--education .cv-entry-when")).toBeVisible();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await panel.getByTestId("section-menu").click();
+    await page.getByTestId("section-switch-column").click();
+    await expect(main).toContainText("B.Sc.");
+    await expect(side).not.toContainText("B.Sc.");
+  });
+
+  test("the column switch is disabled in one-column templates", async ({ page }) => {
+    await openSample(page, "he", "classic");
+    const panel = page.locator("[data-section-panel]", { has: page.getByTestId("section-trigger-education") });
+    await panel.getByTestId("section-menu").click();
+    await expect(page.getByTestId("section-switch-column")).toHaveAttribute("data-disabled", "");
+  });
+
   test("changes apply live, undo reverts them, reset restores the template defaults", async ({ page }) => {
     await openSample(page, "he");
     await page.getByTestId("design-button").click();
@@ -44,10 +70,12 @@ test.describe("design panel", () => {
     await expect(firstPage(page)).toHaveClass(/cv-no-icons/);
     await expect(firstPage(page).locator(".cv-icon")).toHaveCount(0);
 
-    // Hebrew: dates in a column at the start (right); the switch moves them to the end of the title line.
+    // Hebrew: dates on their own line above each entry; the switch moves them into a column, then to the title line.
+    await expect(firstPage(page).locator(".cv-entry--date-above .cv-entry-when").first()).toBeVisible();
+    await page.getByTestId("date-position").selectOption("start");
     await expect(firstPage(page).locator(".cv-entry--date-start").first()).toBeVisible();
     await page.getByTestId("date-position").selectOption("end");
-    await expect(firstPage(page).locator(".cv-entry--date-start")).toHaveCount(0);
+    await expect(firstPage(page).locator(".cv-entry--date-start, .cv-entry--date-above")).toHaveCount(0);
     await expect(firstPage(page).locator(".cv-entry--date-end").first()).toBeVisible();
 
     await page.getByTestId("page-size-Letter").click();
@@ -58,7 +86,7 @@ test.describe("design panel", () => {
     await expect.poll(() => cssVar(page, "--cv-fs")).toBe("10pt");
     await expect.poll(() => cssVar(page, "--cv-page-w")).toBe("210mm");
     await expect(firstPage(page)).not.toHaveClass(/cv-no-icons/);
-    await expect(firstPage(page).locator(".cv-entry--date-start").first()).toBeVisible();
+    await expect(firstPage(page).locator(".cv-entry--date-above").first()).toBeVisible();
     // Changes are saved like any other edit.
     await expect(page.getByTestId("save-status")).toHaveAttribute("data-status", "saved");
   });

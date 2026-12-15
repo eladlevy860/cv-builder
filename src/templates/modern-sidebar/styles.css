@@ -122,3 +122,12 @@
 .tpl-modern-sidebar .ms-main .cv-heading {
   text-transform: none;
 }
+/* Dated sections moved into the sidebar (e.g. Education): readable on the accent. */
+.tpl-modern-sidebar .ms-side .cv-entry-sub,
+.tpl-modern-sidebar .ms-side .cv-entry-loc,
+.tpl-modern-sidebar .ms-side .cv-entry-meta,
+.tpl-modern-sidebar .ms-side .cv-entry-meta-label,
+.tpl-modern-sidebar .ms-side .cv-entry-body,
+.tpl-modern-sidebar .ms-side .cv-link {
+  color: color-mix(in srgb, var(--cv-on-accent) 85%, transparent);
+}

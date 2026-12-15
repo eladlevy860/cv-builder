@@ -6,6 +6,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   ChevronDownIcon,
+  Columns2Icon,
   CopyIcon,
   EllipsisVerticalIcon,
   EyeIcon,
@@ -40,6 +41,7 @@ import { createItem, reId, type ItemSectionType } from "@/core/model/factory";
 import type { CvDocument, Section, SectionItem } from "@/core/model/schema";
 import { toEntry } from "@/core/render/entries";
 import { getTemplateMeta } from "@/templates/meta";
+import { getTemplate } from "@/templates/registry";
 import { cn } from "@/lib/utils";
 import { editorActions, useEditorStore } from "../store";
 import { TextField } from "./fields";
@@ -100,6 +102,16 @@ export function SectionPanel({
     editorActions.update((d) => moveInArray(d.sections, index, index + delta));
   }
 
+  // Which column the section is in now (two-column templates), and a one-click switch.
+  const sideTypes = getTemplate(doc.templateId).sideTypes ?? [];
+  const inSide = section.placement === "side" || (section.placement === "auto" && sideTypes.includes(section.type));
+  function switchColumn() {
+    const toSide = !inSide;
+    // Back to the template's own choice when that is where it goes anyway (keeps template switches sensible).
+    const byDefault = sideTypes.includes(section.type) === toSide;
+    updateSection(section.id, (s) => void (s.placement = byDefault ? "auto" : toSide ? "side" : "main"));
+  }
+
   return (
     <AccordionItem value={section.id} data-section-panel={section.id} className={cn(!section.visible && "opacity-70")}>
       <AccordionHeader className="flex items-center gap-1 ps-2 pe-2">
@@ -154,6 +166,13 @@ export function SectionPanel({
             <DropdownMenuItem disabled={index === count - 1} onSelect={() => move(1)}>
               <ArrowDownIcon />
               {t("moveDown")}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={columns !== 2} onSelect={switchColumn} data-testid="section-switch-column">
+              <Columns2Icon />
+              <span className="grid">
+                {inSide ? t("moveToMain") : t("moveToSide")}
+                {columns !== 2 && <span className="text-xs text-muted-foreground">{t("twoColumnOnly")}</span>}
+              </span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>

@@ -374,7 +374,11 @@ export function DesignPanel({ onChangeTemplate }: { onChangeTemplate: () => void
               const side = right ? t("sideRight") : t("sideLeft");
               return (
                 <option key={p} value={p}>
-                  {p === "start" ? t("datePositionStart", { side }) : t("datePositionEnd", { side })}
+                  {p === "above"
+                    ? t("datePositionAbove")
+                    : p === "start"
+                      ? t("datePositionStart", { side })
+                      : t("datePositionEnd", { side })}
                 </option>
               );
             })}

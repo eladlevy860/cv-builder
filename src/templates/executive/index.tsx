@@ -54,7 +54,7 @@ export const executive: TemplateDefinition = {
         </>
       ),
       main: blocksFor(ctx, main, { subtitleInline: true, headingIcons: true }),
-      side: [...contact, ...blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "end", languageBars: true })],
+      side: [...contact, ...blocksFor(ctx, side, { subtitleInline: false, skills: "chips", datePlacement: "above", languageBars: true })],
     };
   },
   Frame,

@@ -75,11 +75,12 @@
   background: linear-gradient(120deg, var(--cv-accent), var(--gl-2));
   color: #ffffff;
 }
-.tpl-glow .cv-entry-datecol .cv-date {
+.tpl-glow .cv-entry-datecol .cv-date,
+.tpl-glow .cv-entry-when .cv-date {
   color: var(--cv-accent);
   font-weight: 600;
 }
-.tpl-glow .cv-rt ul > li::before {
+.tpl-glow .cv-rt ul > li > p:first-child::before {
   background: radial-gradient(circle closest-side, var(--gl-2) calc(100% - 0.6px), transparent 100%) center / 0.34em 0.34em no-repeat;
 }
 .tpl-glow .gl-side .cv-skills + .cv-skills,
